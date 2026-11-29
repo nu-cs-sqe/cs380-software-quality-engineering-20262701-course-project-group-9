@@ -291,4 +291,48 @@ class ConsoleGameTest {
         assertEquals(1, game.getCurrentPlayer().getId());
     }
 
+    @Test
+    void attackRequiresTwoTurnsThroughConsole() throws IOException {
+        Game game = new Game(
+                List.of(
+                        new Player(0, "A", List.of("Attack")),
+                        new Player(1, "B")
+                ),
+                List.of("Favor", "Shuffle"),
+                0
+        );
+
+        console("attack\ndraw\ndraw\n").play(game);
+
+        String text = transcript();
+
+        assertTrue(text.contains("A played Attack."));
+        assertEquals(
+                List.of("Favor", "Shuffle"),
+                game.getPlayers().get(1).getHand()
+        );
+        assertEquals(0, game.getCurrentPlayer().getId());
+        assertEquals(1, game.getTurnsRemaining());
+        assertTrue(game.getPlayers().get(0).getHand().isEmpty());
+    }
+
+    @Test
+    void missingAttackAllowsPlayerToRetry() throws IOException {
+        Game game = game(
+                List.of("Skip"),
+                "Favor"
+        );
+
+        console("attack\ndraw\n").play(game);
+
+        assertTrue(transcript().contains("No Attack card"));
+        assertTrue(transcript().contains("A drew a card."));
+        assertEquals(
+                List.of("Skip", "Favor"),
+                game.getPlayers().get(0).getHand()
+        );
+        assertEquals(1, game.getCurrentPlayer().getId());
+    }
+
+
 }
