@@ -19,6 +19,10 @@ final class ConsoleGame {
         this.output = output;
     }
 
+    boolean chooseLanguage() throws IOException {
+        return false;
+    }
+
     void start() throws IOException {
         Integer count = readNumber("How many players?", 2, 5);
         if (count == null) {
