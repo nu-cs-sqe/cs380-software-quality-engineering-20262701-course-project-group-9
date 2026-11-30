@@ -79,7 +79,7 @@ tasks.jacocoTestReport {
 pitest {
     pitestVersion.set("1.15.0")
     junit5PluginVersion.set("1.2.1")
-    targetClasses.set(setOf("domain.*", "ui.ConsoleGame"))
+    targetClasses.set(setOf("domain.*", "ui.ConsoleGame", "ui.Messages"))
     targetTests.set(setOf("domain.*Test", "ui.*Test"))
     threads.set(2)
     outputFormats.set(setOf("HTML", "XML"))

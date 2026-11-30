@@ -113,11 +113,96 @@ class LanguageSelectionTest {
         }
     }
 
+    @Test
+    void chooserGivesBilingualInstructionsBeforeAndAfterAnInvalidChoice() throws IOException {
+        console("xyz\nes\n").start();
+        String menu = "Choose a language / Elige un idioma\n1. English [en]\n2. Español [es]\n"
+                + "Enter for English / Intro para inglés\n";
+        String retry = "Choose a listed number or language code. / Elige un número o un código de idioma de la lista.";
+        assertTrue(transcript().startsWith(menu + retry + "\n" + menu));
+    }
+
+    @Test
+    void spanishCatPairRevealsTheStolenCardOnlyBetweenScreenClears() throws IOException {
+        ConsoleGame ui = console("es\npar\n1\n1\n\n\n");
+        Game game = new Game(List.of(new Player(0, "Ana", List.of("Tacocat", "Tacocat")),
+                new Player(1, "José", List.of("Attack"))), List.of("Skip"), 0);
+        assertTrue(ui.chooseLanguage());
+        ui.play(game);
+        assertEquals(List.of("Attack"), game.getPlayers().get(0).getHand());
+        assertTrue(game.getPlayers().get(1).getHand().isEmpty());
+        String text = transcript();
+        assertTrue(text.contains("Elige un par de gatos:\n1. Gato taco"));
+        assertTrue(text.contains("Elige un oponente:\n1. José (asiento 2)"));
+        assertTrue(text.contains("Ana jugó un par de Gato taco.\nSe le quitó una carta al azar a José."));
+        String clear = "\033[2J\033[H";
+        assertTrue(text.contains("Pasa el teclado a Ana. Pulsa Intro para continuar.\n" + clear
+                + "Carta robada: Ataque\nPulsa Intro para ocultar la carta.\n" + clear));
+        assertFalse(text.contains("Attack"));
+    }
+
+    @Test
+    void spanishFavorReturnsTheKeyboardAfterTheDonorChooses() throws IOException {
+        ConsoleGame ui = console("es\nfavor\n1\n\n1\n");
+        Game game = new Game(List.of(new Player(0, "Ana", List.of("Favor")),
+                new Player(1, "José", List.of("Attack"))), List.of("Skip"), 0);
+        assertTrue(ui.chooseLanguage());
+        ui.play(game);
+        assertEquals(List.of("Attack"), game.getPlayers().get(0).getHand());
+        assertTrue(game.getPlayers().get(1).getHand().isEmpty());
+        String text = transcript();
+        assertTrue(text.contains("Pasa el teclado a José (asiento 2). Pulsa Intro para continuar.\n1. Ataque"));
+        assertTrue(text.contains("Elige la carta que vas a dar."));
+        assertTrue(text.contains("Devuelve el teclado a Ana."));
+    }
+
+    @Test
+    void spanishShuffleOriginalCardsAndAttackUseTheSameGameRules() throws IOException {
+        ConsoleGame ui = console("es\nsonido\nsegunda\nbarajar\natacar\n");
+        Game game = new Game(List.of(new Player(0, "Ana", List.of("Soundcheck", "Second Chance", "Shuffle", "Attack")),
+                new Player(1, "José")), List.of("Exploding Kitten"), 0);
+        assertTrue(ui.chooseLanguage());
+        ui.play(game);
+        String text = transcript();
+        assertTrue(text.contains("Ana jugó Prueba de sonido. Gatitos explosivos detectados: 1"));
+        assertTrue(text.contains("Ana jugó Segunda oportunidad."));
+        assertTrue(text.contains("Ana jugó Barajar."));
+        assertTrue(text.contains("Ana jugó Ataque."));
+        assertTrue(text.contains("Turno de José. Escribe robar, saltar, futuro, barajar, favor, sonido, "
+                + "segunda, atacar, par o mano (turnos restantes: 2):"));
+        assertTrue(game.getPlayers().get(0).getHand().isEmpty());
+        assertEquals(2, game.getTurnsRemaining());
+    }
+
+    @Test
+    void spanishRetriesUnknownCommandsAndAnEmptyPile() throws IOException {
+        ConsoleGame ui = console("es\nxyz\nrobar\npar\n");
+        Game game = new Game(List.of(new Player(0, "Ana"), new Player(1, "José")), List.of(), 0);
+        assertTrue(ui.chooseLanguage());
+        ui.play(game);
+        String text = transcript();
+        assertTrue(text.contains("Comando desconocido."));
+        assertTrue(text.contains("La pila de robo está vacía."));
+        assertTrue(text.contains("Necesitas dos cartas de gato iguales."));
+        assertEquals(0, game.getCurrentPlayer().getId());
+    }
+
+    @Test
+    void aNewBundleCanSupplyCommandsAndCardLabels() {
+        Messages french = new Messages(java.util.Locale.FRENCH);
+        assertEquals("Français", french.text("language.name"));
+        assertEquals("Passer", french.card("Skip"));
+        assertEquals("skip", french.command("  PASSER  "));
+        assertEquals("skip", french.command(" skip "));
+        assertEquals("Custom Card", french.card("Custom Card"));
+    }
+
     private Properties readProperties(String file) throws IOException {
         Properties values = new Properties();
-        try (InputStream stream = getClass().getResourceAsStream("/i18n/" + file)) {
-            assertNotNull(stream, file);
-            values.load(new InputStreamReader(stream, StandardCharsets.UTF_8));
+        try (InputStream stream = getClass().getResourceAsStream("/i18n/" + file);
+                InputStreamReader reader = new InputStreamReader(java.util.Objects.requireNonNull(stream, file),
+                        StandardCharsets.UTF_8)) {
+            values.load(reader);
         }
         return values;
     }

@@ -85,7 +85,7 @@ public final class Game {
         requireAction();
 
         if (deck.isEmpty()) {
-            throw new IllegalStateException("Draw pile is empty");
+            throw new GameActionException(GameActionException.Reason.EMPTY_PILE);
         }
 
         String card = deck.remove(0);
@@ -110,7 +110,7 @@ public final class Game {
         requireAction();
 
         if (!players.get(current).getHand().contains("Favor")) {
-            throw new IllegalStateException("No Favor card");
+            throw new GameActionException(GameActionException.Reason.NO_FAVOR);
         }
 
         List<Integer> seats = new ArrayList<>();
@@ -212,9 +212,7 @@ public final class Game {
         Player actor = players.get(current);
 
         if (Collections.frequency(actor.getHand(), catType) < 2) {
-            throw new IllegalStateException(
-                    "Need two matching cat cards"
-            );
+            throw new GameActionException(GameActionException.Reason.NEED_PAIR);
         }
 
         if (!catPairTargets().contains(targetSeat)) {
@@ -243,7 +241,7 @@ public final class Game {
         requireAction();
 
         if (!players.get(current).spend("Soundcheck")) {
-            throw new IllegalStateException("No Soundcheck card");
+            throw new GameActionException(GameActionException.Reason.NO_SOUNDCHECK);
         }
 
         int end = Math.min(5, deck.size());
@@ -261,15 +259,11 @@ public final class Game {
         Player player = players.get(current);
 
         if (!player.getHand().contains("Second Chance")) {
-            throw new IllegalStateException(
-                    "No Second Chance card"
-            );
+            throw new GameActionException(GameActionException.Reason.NO_SECOND);
         }
 
         if (deck.isEmpty()) {
-            throw new IllegalStateException(
-                    "Draw pile is empty"
-            );
+            throw new GameActionException(GameActionException.Reason.EMPTY_PILE);
         }
 
         player.spend("Second Chance");
@@ -285,7 +279,7 @@ public final class Game {
         Player player = players.get(current);
 
         if (!player.spend("Attack")) {
-            throw new IllegalStateException("No Attack card");
+            throw new GameActionException(GameActionException.Reason.NO_ATTACK);
         }
 
         int targetTurns = underAttack
@@ -303,7 +297,7 @@ public final class Game {
         requireAction();
 
         if (!players.get(current).spend("Skip")) {
-            throw new IllegalStateException("No Skip card");
+            throw new GameActionException(GameActionException.Reason.NO_SKIP);
         }
 
         finishTurn();
@@ -316,9 +310,7 @@ public final class Game {
         Player player = players.get(current);
 
         if (!player.spend("See the Future")) {
-            throw new IllegalStateException(
-                    "No See the Future card"
-            );
+            throw new GameActionException(GameActionException.Reason.NO_FUTURE);
         }
 
         int numberOfCards = Math.min(3, deck.size());
@@ -344,9 +336,7 @@ public final class Game {
         Player player = players.get(current);
 
         if (!player.spend("Shuffle")) {
-            throw new IllegalStateException(
-                    "No Shuffle card"
-            );
+            throw new GameActionException(GameActionException.Reason.NO_SHUFFLE);
         }
 
         Collections.shuffle(deck, random);
@@ -355,9 +345,7 @@ public final class Game {
     // Reinsert an Exploding Kitten after Defuse.
     public void reinsertKitten(int position) {
         if (!reinsertion) {
-            throw new IllegalStateException(
-                    "No kitten to reinsert"
-            );
+            throw new GameActionException(GameActionException.Reason.NO_KITTEN);
         }
 
         if (position < 0 || position > deck.size()) {
@@ -377,9 +365,7 @@ public final class Game {
     // Reject actions after the game ends or during reinsertion.
     private void requireAction() {
         if (win.isGameOver() || reinsertion) {
-            throw new IllegalStateException(
-                    "Game finished or kitten needs reinsertion"
-            );
+            throw new GameActionException(GameActionException.Reason.ACTION_BLOCKED);
         }
     }
 
