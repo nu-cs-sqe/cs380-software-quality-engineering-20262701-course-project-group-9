@@ -12,10 +12,11 @@
 | GameSetup | [Coordinator](GameSetup.md) |
 | StandardDeck | [Inventory](StandardDeck.md) |
 
-The general documentation requirements remain in [README](README.md). Implemented means the corresponding assertion exists, not that original development history has been reconstructed. Planned gameplay and i18n tests are listed in their plans and are not counted as implemented.
+The general documentation requirements remain in [README](README.md). Implemented means the corresponding assertion exists, not that original development history has been reconstructed. Planned gameplay tests are listed in their plans.
 
 - [Elimination and winner regression coverage](EliminationAndWinner.md)
 - [Drawing, Skip and Defuse](Game.md)
 - [Favor transfers and shared-keyboard choices](Favor.md)
 - [Soundcheck counts, turn behavior, and setup](Soundcheck.md)
 - [Command-line setup and turn inputs](ConsoleGame.md)
+- [English and Spanish selection, commands, and private reveals](LanguageSelection.md)

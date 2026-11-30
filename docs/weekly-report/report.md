@@ -95,3 +95,11 @@ PR #21 merged the playable CLI into `main`. On `feature/favor-card`, the [Favor 
 ### Soundcheck, November 25
 
 PRs #22 and #23 merged Favor, See the Future, and Shuffle. The Soundcheck feature branch adds an original card with a public count of kittens near the top of the pile. The [boundary analysis](../bva/Soundcheck.md) came first (`d7bd436`), followed by 15 failing cases (`ed4cd61`) and the implementation (`9e5e975`). All 171 tests passed in the clean quality run. Checkstyle and SpotBugs reported zero findings. A five-player game exercised the new card through the Gradle launcher.
+
+## Week 10 (11/30–12/6)
+
+### English and Spanish, November 30
+
+After Cat Pair merged in [PR #37](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-9/pull/37), Isaiah opened [PR #38](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-9/pull/38) for [issue #28](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-9/issues/28). The [boundary analysis](../bva/LanguageSelection.md) came first (`e4d0adb`). Ten cases compiled and failed on the English-only game (`7fe1d1d`) before the implementation (`3bf1eb2`). The console now uses the selected language through setup, card actions, private reveals, and the winner announcement.
+
+All 232 JUnit cases passed. Checkstyle and SpotBugs reported zero findings. PIT recorded 300 killed, six surviving, one timed out, and zero uncovered mutations. Both languages ran through the normal launcher. A temporary third language appeared in the menu and reached its translated setup prompt after changing only resource files. Austin’s review of the Spanish wording and gameplay is pending.

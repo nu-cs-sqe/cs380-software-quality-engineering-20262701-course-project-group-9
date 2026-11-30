@@ -210,7 +210,7 @@ class ConsoleGameTest {
 
     @Test
     void startsTwoPlayerGameAfterBadCountsAndSeats() throws IOException {
-        console("one\n1\n6\n2\n\nBee\n0\n3\n1\n").start();
+        console("en\none\n1\n6\n2\n\nBee\n0\n3\n1\n").start();
         assertTrue(transcript().contains("Enter a number from 2 to 5"));
         assertTrue(transcript().contains("Enter a number from 1 to 2"));
         assertTrue(transcript().contains("Player 1's turn"));
@@ -218,14 +218,14 @@ class ConsoleGameTest {
 
     @Test
     void startsAtTheLastOfFiveSeats() throws IOException {
-        console("5\nA\nB\nC\nD\nJosé\n5\n").start();
+        console("en\n5\nA\nB\nC\nD\nJosé\n5\n").start();
         assertTrue(transcript().contains("José's turn"));
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"", "2\nA\nB\n"})
     void endOfInputAtNumericSetupPromptsStopsBeforeFirstTurn(String script) throws IOException {
-        console(script).start();
+        console("en\n" + script).start();
         assertTrue(transcript().contains("How many players? (2-5)"));
         if (!script.isEmpty()) {
             assertTrue(transcript().contains("Which player goes first?"));
@@ -235,7 +235,7 @@ class ConsoleGameTest {
 
     @Test
     void endOfInputDuringNamesDoesNotStartAGame() throws IOException {
-        console("2\nA\n").start();
+        console("en\n2\nA\n").start();
         assertTrue(transcript().contains("Name for player 2"));
         assertFalse(transcript().contains("'s turn"));
     }
