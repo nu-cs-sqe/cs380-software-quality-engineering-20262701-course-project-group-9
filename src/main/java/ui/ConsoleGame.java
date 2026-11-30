@@ -67,7 +67,8 @@ final class ConsoleGame {
             output.println(
                     player.getName()
                     + "'s turn. Enter draw, skip, future, shuffle, "
-                    + "favor, soundcheck, second, or hand:");
+                    + "favor, soundcheck, second, attack, or hand:"
+                    + " (turns remaining: " + game.getTurnsRemaining() + ")");
 
             String command = input.readLine();
             if (command == null) {
@@ -125,6 +126,12 @@ final class ConsoleGame {
                 case "draw":
                     game.draw();
                     showDrawResult(game, player);
+                    break;
+
+                case "attack":
+                    game.attack();
+                    output.println(
+                            player.getName() + " played Attack.");
                     break;
 
                 default:
