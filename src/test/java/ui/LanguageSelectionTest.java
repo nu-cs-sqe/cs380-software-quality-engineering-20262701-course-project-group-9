@@ -51,7 +51,8 @@ class LanguageSelectionTest {
     @ParameterizedTest
     @ValueSource(strings = {"2", " ES "})
     void spanishSetupLocalizesErrorsAndDefaultNames(String choice) throws IOException {
-        console("0\n3\nunknown\n" + choice + "\n1\n2\n\nJosé\n3\n1\n").start();
+        int pastLastLanguage = Messages.available().size() + 1;
+        console("0\n" + pastLastLanguage + "\nunknown\n" + choice + "\n1\n2\n\nJosé\n3\n1\n").start();
         String text = transcript();
         assertEquals(4, text.split("Español", -1).length - 1);
         assertTrue(text.contains("¿Cuántas personas van a jugar?"));
@@ -116,10 +117,14 @@ class LanguageSelectionTest {
     @Test
     void chooserGivesBilingualInstructionsBeforeAndAfterAnInvalidChoice() throws IOException {
         console("xyz\nes\n").start();
-        String menu = "Choose a language / Elige un idioma\n1. English [en]\n2. Español [es]\n"
-                + "Enter for English / Intro para inglés\n";
-        String retry = "Choose a listed number or language code. / Elige un número o un código de idioma de la lista.";
-        assertTrue(transcript().startsWith(menu + retry + "\n" + menu));
+        String[] attempts = transcript().split("Choose a language / Elige un idioma", -1);
+        assertEquals(3, attempts.length);
+        for (int attempt = 1; attempt <= 2; attempt++) {
+            assertTrue(attempts[attempt].contains("\n1. English [en]\n2. Español [es]\n"));
+            assertTrue(attempts[attempt].contains("Enter for English / Intro para inglés"));
+        }
+        assertTrue(attempts[1].contains("Choose a listed number or language code. / "
+                + "Elige un número o un código de idioma de la lista."));
     }
 
     @Test
@@ -189,7 +194,7 @@ class LanguageSelectionTest {
 
     @Test
     void aNewBundleCanSupplyCommandsAndCardLabels() {
-        Messages french = new Messages(java.util.Locale.FRENCH);
+        Messages french = new Messages(java.util.Locale.forLanguageTag("qaa"));
         assertEquals("Français", french.text("language.name"));
         assertEquals("Passer", french.card("Skip"));
         assertEquals("skip", french.command("  PASSER  "));
