@@ -1,4 +1,3 @@
-
 # Second Chance – Boundary Value Analysis
 
 ## 1. Feature Description
