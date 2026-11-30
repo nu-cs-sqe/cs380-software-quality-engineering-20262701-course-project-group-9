@@ -1,4 +1,3 @@
-
 # Deck Setup – Boundary Value Analysis
 
 ## Feature Description

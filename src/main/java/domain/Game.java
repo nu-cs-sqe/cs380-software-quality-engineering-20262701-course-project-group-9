@@ -20,6 +20,15 @@ public final class Game {
     private int turnsRemaining = 1;
     private boolean underAttack;
 
+    // Standard cat card types
+    private static final List<String> CAT_CARDS = List.of(
+            "Tacocat",
+            "Cattermelon",
+            "Hairy Potato Cat",
+            "Beard Cat",
+            "Rainbow-Ralphing Cat"
+    );
+
     public Game(List<Player> players, List<String> deck, int start) {
         new PlayerSetup(players.size());
         new TurnInitialization(players.size(), start);
@@ -67,12 +76,11 @@ public final class Game {
         return reinsertion;
     }
 
-    // Number of turns the current player still owes.
     public int getTurnsRemaining() {
         return turnsRemaining;
     }
 
-    // Draw a card and complete one required turn.
+    // Draw one card and complete one required turn.
     public void draw() {
         requireAction();
 
@@ -97,7 +105,7 @@ public final class Game {
         finishTurn();
     }
 
-    // Return opponents who can give a card.
+    // Favor: find opponents who have cards.
     public List<Integer> favorTargets() {
         requireAction();
 
@@ -120,7 +128,7 @@ public final class Game {
         return seats;
     }
 
-    // Take a card selected by the target player.
+    // Favor: receive the card selected by an opponent.
     public void favor(int targetSeat, int cardIndex) {
         if (!favorTargets().contains(targetSeat)) {
             throw new IllegalArgumentException(
@@ -142,7 +150,95 @@ public final class Game {
         actor.receive(target.giveCardAt(cardIndex));
     }
 
-    // Count Exploding Kittens in the top five cards.
+    // Cat Pair: return all types with at least two copies.
+    public List<String> availableCatPairs() {
+        requireAction();
+
+        List<String> hand = players.get(current).getHand();
+        List<String> pairs = new ArrayList<>();
+
+        for (String cat : CAT_CARDS) {
+            if (Collections.frequency(hand, cat) >= 2) {
+                pairs.add(cat);
+            }
+        }
+
+        return pairs;
+    }
+
+    // Cat Pair: find living opponents holding cards.
+    public List<Integer> catPairTargets() {
+        requireAction();
+
+        List<Integer> targets = new ArrayList<>();
+
+        for (int seat = 0; seat < players.size(); seat++) {
+            Player target = players.get(seat);
+
+            if (seat != current
+                    && target.isAlive()
+                    && !target.getHand().isEmpty()) {
+                targets.add(seat);
+            }
+        }
+
+        return targets;
+    }
+
+    // Play Cat Pair with a standard random generator.
+    public String catPair(String catType, int targetSeat) {
+        return catPair(catType, targetSeat, new Random());
+    }
+
+    // Play two identical cat cards to steal a random card.
+    // An injectable Random allows deterministic JUnit tests.
+    public String catPair(
+            String catType, int targetSeat, Random random) {
+
+        requireAction();
+
+        if (random == null) {
+            throw new IllegalArgumentException(
+                    "Random must not be null"
+            );
+        }
+
+        if (!CAT_CARDS.contains(catType)) {
+            throw new IllegalArgumentException(
+                    "Invalid cat card type"
+            );
+        }
+
+        Player actor = players.get(current);
+
+        if (Collections.frequency(actor.getHand(), catType) < 2) {
+            throw new IllegalStateException(
+                    "Need two matching cat cards"
+            );
+        }
+
+        if (!catPairTargets().contains(targetSeat)) {
+            throw new IllegalArgumentException(
+                    "Choose an opponent with a card"
+            );
+        }
+
+        Player target = players.get(targetSeat);
+
+        // Validate and choose the index before consuming cards.
+        int cardIndex = random.nextInt(target.getHand().size());
+
+        actor.spend(catType);
+        actor.spend(catType);
+
+        String stolen = target.giveCardAt(cardIndex);
+        actor.receive(stolen);
+
+        // Cat Pair does not finish the turn.
+        return stolen;
+    }
+
+    // Soundcheck: count kittens among the top five cards.
     public int soundcheck() {
         requireAction();
 
@@ -158,7 +254,7 @@ public final class Game {
         );
     }
 
-    // Move the top card to the bottom of the draw pile.
+    // Second Chance: move the top card to the bottom.
     public void secondChance() {
         requireAction();
 
@@ -182,11 +278,7 @@ public final class Game {
         deck.add(topCard);
     }
 
-    // Attack ends the current player's turn and gives
-    // the next player two required turns.
-    //
-    // If already under attack, the remaining turn debt
-    // is transferred with two additional turns.
+    // Attack: transfer required turns to the next player.
     public void attack() {
         requireAction();
 
@@ -206,7 +298,7 @@ public final class Game {
         underAttack = true;
     }
 
-    // Skip completes one required turn without drawing.
+    // Skip completes one required turn.
     public void skip() {
         requireAction();
 
@@ -217,7 +309,7 @@ public final class Game {
         finishTurn();
     }
 
-    // Reveal up to three cards from the top of the deck.
+    // Reveal up to three upcoming cards.
     public List<String> seeTheFuture() {
         requireAction();
 
@@ -236,12 +328,10 @@ public final class Game {
         );
     }
 
-    // Shuffle using a new Random instance.
     public void shuffle() {
         shuffle(new Random());
     }
 
-    // Shuffle with an injectable Random for testing.
     public void shuffle(Random random) {
         requireAction();
 
@@ -262,7 +352,7 @@ public final class Game {
         Collections.shuffle(deck, random);
     }
 
-    // Reinsert a Defused Exploding Kitten.
+    // Reinsert an Exploding Kitten after Defuse.
     public void reinsertKitten(int position) {
         if (!reinsertion) {
             throw new IllegalStateException(
@@ -281,11 +371,10 @@ public final class Game {
         deck.add(position, "Exploding Kitten");
         reinsertion = false;
 
-        // Reinsertion completes one required turn.
         finishTurn();
     }
 
-    // Check whether the current player may take an action.
+    // Reject actions after the game ends or during reinsertion.
     private void requireAction() {
         if (win.isGameOver() || reinsertion) {
             throw new IllegalStateException(
@@ -294,14 +383,10 @@ public final class Game {
         }
     }
 
-    // Complete one required turn.
-    //
-    // During an Attack, the same player stays active
-    // until all required turns have been completed.
+    // Finish one required turn while respecting Attack debt.
     private void finishTurn() {
         Player player = players.get(current);
 
-        // Elimination cancels any remaining attack turns.
         if (!player.isAlive()) {
             turnsRemaining = 1;
             underAttack = false;
@@ -309,13 +394,11 @@ public final class Game {
             return;
         }
 
-        // The player still owes additional turns.
         if (turnsRemaining > 1) {
             turnsRemaining--;
             return;
         }
 
-        // All required turns are finished.
         turnsRemaining = 1;
         underAttack = false;
         advance();
@@ -328,7 +411,6 @@ public final class Game {
         } while (!players.get(current).isAlive());
     }
 
-    // Create a defensive copy of a player.
     private static Player copyPlayer(Player source) {
         Player copy = new Player(
                 source.getId(),

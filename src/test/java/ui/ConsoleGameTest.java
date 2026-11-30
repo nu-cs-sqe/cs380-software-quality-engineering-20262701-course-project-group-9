@@ -334,5 +334,126 @@ class ConsoleGameTest {
         assertEquals(1, game.getCurrentPlayer().getId());
     }
 
+    @Test
+    void catPairStealsCardThroughConsole() throws IOException {
+        Game game = new Game(
+                List.of(
+                        new Player(
+                                0, "A",
+                                List.of("Tacocat", "Tacocat")
+                        ),
+                        new Player(
+                                1, "B",
+                                List.of("Attack")
+                        )
+                ),
+                List.of("Shuffle"),
+                0
+        );
+
+        console("pair\n1\n1\n\n\n").play(game);
+
+        String text = transcript();
+
+        assertTrue(text.contains(
+                "A played a pair of Tacocat."
+        ));
+
+        assertTrue(text.contains(
+                "A random card was stolen from B."
+        ));
+
+        assertTrue(text.contains(
+                "Stolen card: Attack"
+        ));
+
+        assertEquals(
+                List.of("Attack"),
+                game.getPlayers().get(0).getHand()
+        );
+
+        assertTrue(
+                game.getPlayers().get(1).getHand().isEmpty()
+        );
+
+        assertEquals(0, game.getCurrentPlayer().getId());
+        assertEquals(1, game.getDrawPileSize());
+    }
+
+    @Test
+    void missingCatPairAllowsNormalDraw() throws IOException {
+        Game game = game(
+                List.of("Tacocat"),
+                "Attack"
+        );
+
+        console("pair\ndraw\n").play(game);
+
+        assertTrue(transcript().contains(
+                "Need two matching cat cards."
+        ));
+
+        assertEquals(
+                List.of("Tacocat", "Attack"),
+                game.getPlayers().get(0).getHand()
+        );
+
+        assertEquals(1, game.getCurrentPlayer().getId());
+    }
+
+    @Test
+    void emptyTargetHandDoesNotConsumePair() throws IOException {
+        Game game = game(
+                List.of("Tacocat", "Tacocat"),
+                "Skip"
+        );
+
+        console("pair\ndraw\n").play(game);
+
+        assertTrue(transcript().contains(
+                "No opponent has a card to steal."
+        ));
+
+        assertEquals(
+                List.of("Tacocat", "Tacocat", "Skip"),
+                game.getPlayers().get(0).getHand()
+        );
+
+        assertEquals(1, game.getCurrentPlayer().getId());
+    }
+
+    @Test
+    void interruptedPairSelectionPreservesHands() throws IOException {
+        Game game = new Game(
+                List.of(
+                        new Player(
+                                0, "A",
+                                List.of("Tacocat", "Tacocat")
+                        ),
+                        new Player(
+                                1, "B",
+                                List.of("Attack")
+                        )
+                ),
+                List.of("Skip"),
+                0
+        );
+
+        console("pair\n1\n").play(game);
+
+        assertEquals(
+                List.of("Tacocat", "Tacocat"),
+                game.getPlayers().get(0).getHand()
+        );
+
+        assertEquals(
+                List.of("Attack"),
+                game.getPlayers().get(1).getHand()
+        );
+
+        assertEquals(0, game.getCurrentPlayer().getId());
+    }
+
+
 
 }

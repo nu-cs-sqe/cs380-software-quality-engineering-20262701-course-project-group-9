@@ -1,4 +1,3 @@
-
 # Player Initialization – Boundary Value Analysis
 
 ## Feature Description
