@@ -3,6 +3,7 @@ package domain;
 import static org.junit.jupiter.api.Assertions.*;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 import org.junit.jupiter.api.Test;
 
 class CardDistributionTest {
@@ -155,6 +156,28 @@ class CardDistributionTest {
         assertEquals(2, distribution.getHands().size());
         assertEquals(8, distribution.getHands().get(0).size());
         assertFalse(distribution.getDrawPile().isEmpty());
+    }
+
+    @Test
+    void shufflesOrdinaryCardsBeforeDealing() {
+        List<String> deck = createDeck(2);
+        deck.add("Card 14");
+
+        CardDistribution distribution = new CardDistribution(2, deck, new Random(0));
+
+        // Card 14 would be left over if the ordinary cards were dealt in input order.
+        assertTrue(distribution.getDrawPile().contains("Card 0"));
+    }
+
+    @Test
+    void shufflesTheAssembledDrawPile() {
+        List<String> deck = createDeck(2);
+        deck.add("Defuse");
+
+        CardDistribution distribution = new CardDistribution(2, deck, new Random(4099));
+
+        // All ordinary cards are dealt. Only the spare Defuse and the kitten remain.
+        assertEquals(List.of("Exploding Kitten", "Defuse"), distribution.getDrawPile());
     }
 
     private List<String> createDeck(int playerCount) {

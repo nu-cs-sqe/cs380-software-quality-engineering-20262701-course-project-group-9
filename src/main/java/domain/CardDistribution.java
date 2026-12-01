@@ -3,6 +3,8 @@ package domain;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Random;
+import java.util.concurrent.ThreadLocalRandom;
 
 public final class CardDistribution {
 
@@ -14,14 +16,19 @@ public final class CardDistribution {
     private final List<String> drawPile;
 
     public CardDistribution(int playerCount, List<String> deck) {
+        this(playerCount, deck, ThreadLocalRandom.current());
+    }
+
+    CardDistribution(int playerCount, List<String> deck, Random random) {
         new PlayerSetup(playerCount);
         List<String> otherCards = new DeckSetup(deck).getCards();
         List<String> defuseCards = extractCards(otherCards, DEFUSE_CARD);
         List<String> explodingKittens = extractCards(otherCards, EXPLODING_KITTEN_CARD);
         validateCardCounts(playerCount, defuseCards.size(), explodingKittens.size(), otherCards.size());
-        Collections.shuffle(otherCards);
+        Collections.shuffle(otherCards, random);
         hands = dealHands(playerCount, defuseCards, otherCards);
         drawPile = createDrawPile(otherCards, defuseCards, explodingKittens.subList(0, playerCount - 1));
+        Collections.shuffle(drawPile, random);
     }
 
     private List<String> extractCards(List<String> cards, String type) {
@@ -61,7 +68,6 @@ public final class CardDistribution {
         List<String> pile = new ArrayList<>(otherCards);
         pile.addAll(defuses);
         pile.addAll(kittens);
-        Collections.shuffle(pile);
         return pile;
     }
 
