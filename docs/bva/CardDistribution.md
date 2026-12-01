@@ -48,11 +48,11 @@ Each player receives one Defuse card and seven shuffled cards. The draw pile con
 
 ## Testing Approach
 
-JUnit 5 is used to test the feature. Tests check card counts and distribution constraints without relying on randomized card order.
+The JUnit 5 tests check card counts and distribution constraints. TC15 and TC16 also check outcomes with fixed seeds.
 
 ## Shuffle regression cases for issue #33
 
-Both fixtures use two players. A fixed random seed makes the expected outcome repeatable. The public game uses unseeded gameplay randomness.
+Both fixtures use two players. A fixed random seed makes the expected outcome repeatable. The regular game chooses its own random values.
 
 | Case | Initial deck and observation | Expected result |
 | --- | --- | --- |
