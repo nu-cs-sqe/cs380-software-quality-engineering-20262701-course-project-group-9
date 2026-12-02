@@ -12,7 +12,7 @@ The criteria below describe the current implementation. The [Canvas rule compari
 | S02 | Preserve player order, trim names, default empty names, assign IDs 0 through N-1 | PlayerInitializerTest; GameSetupTest |
 | S03 | Every player starts alive with eight cards: seven ordinary and one Defuse; no kitten in an initial hand | GameSetupTest; StandardDeckTest |
 | S04 | Draw pile has exactly N-1 kittens; preserve all other cards under current Defuse policy | StandardDeckTest.startsGameWithRealDeck |
-| S05 | Shuffle ordinary cards before dealing and draw pile after assembling | Calls present in CardDistribution; distribution tests do not prove randomness |
+| S05 | Shuffle ordinary cards before dealing and draw pile after assembling | CardDistributionTest independently detects removal of the pre-deal shuffle and final pile shuffle (TC15 and TC16) |
 | S06 | Starting index must be 0 through N-1; cyclic order starts at that index | TurnInitializationTest |
 | S07 | Returned lists and caller-owned input lists cannot mutate stored setup | GameSetupTest; PlayerInitializerTest |
 | S08 | Default setup adds one Soundcheck to the 56-card Original Edition inventory before dealing | StandardDeckTest |

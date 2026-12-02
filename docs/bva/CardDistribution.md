@@ -48,4 +48,13 @@ Each player receives one Defuse card and seven shuffled cards. The draw pile con
 
 ## Testing Approach
 
-JUnit 5 is used to test the feature. Tests check card counts and distribution constraints without relying on randomized card order.
+The JUnit 5 tests check card counts and distribution constraints. TC15 and TC16 also check outcomes with fixed seeds.
+
+## Shuffle regression cases for issue #33
+
+Both fixtures use two players. A fixed random seed makes the expected outcome repeatable. The regular game chooses its own random values.
+
+| Case | Initial deck and observation | Expected result |
+| --- | --- | --- |
+| TC15, before the deal | Two Defuses, one kitten, and 15 ordinary cards labeled Card 0 through Card 14. Deal with seed 0. Inspect the leftover ordinary card independently of its position. | Card 0 remains in the draw pile. Dealing in input order would leave Card 14. |
+| TC16, after the deal | Three Defuses, one kitten, and exactly 14 ordinary cards. All ordinary cards are dealt. The two-card pile is assembled with the spare Defuse before the kitten. Deal with seed 4099. | The final pile is the kitten followed by the Defuse. This seed also swaps the two cards when the earlier shuffle is omitted, isolating the final shuffle. |
