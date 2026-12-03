@@ -53,6 +53,10 @@ final class Messages {
         return token;
     }
 
+    boolean isNopeResponse(String input) {
+        return input.strip().equalsIgnoreCase(text("command.nope"));
+    }
+
     String menu() {
         List<String> words = COMMANDS.stream().map(id -> bundle.getString("command." + id))
                 .collect(Collectors.toList());

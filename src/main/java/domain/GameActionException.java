@@ -14,6 +14,12 @@ public final class GameActionException extends IllegalStateException {
         NO_SKIP("No Skip card"),
         NO_FUTURE("No See the Future card"),
         NO_SHUFFLE("No Shuffle card"),
+        NO_NOPE("No Nope card left for this response"),
+        INVALID_RESPONDER("Choose a living player seat"),
+        INVALID_ACTION("This action cannot be canceled"),
+        INVALID_TARGET("Choose an opponent with a card"),
+        INVALID_CARD("Card outside target hand"),
+        STALE_ACTION("This action declaration is no longer current"),
         NO_KITTEN("No kitten to reinsert"),
         ACTION_BLOCKED("Game finished or kitten needs reinsertion");
 

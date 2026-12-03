@@ -1,6 +1,9 @@
 package ui;
 
 import domain.Game;
+import domain.Game.Action;
+import domain.Game.ActionResult;
+import domain.Game.PendingAction;
 import domain.GameActionException;
 import domain.GameSetup;
 import domain.Player;
@@ -106,29 +109,15 @@ final class ConsoleGame {
                     say("hand", messages.cards(player.getHand()));
                     break;
                 case "skip":
-                    game.skip();
-                    announceCard(player, "Skip");
-                    break;
                 case "future":
-                    playSeeTheFuture(game);
-                    break;
                 case "shuffle":
-                    game.shuffle();
-                    announceCard(player, "Shuffle");
+                case "soundcheck":
+                case "second":
+                case "attack":
+                    playAction(game, player, Action.valueOf(command.toUpperCase(Locale.ROOT)));
                     break;
                 case "favor":
                     playFavor(game, player);
-                    break;
-                case "soundcheck":
-                    say("soundcheck", player.getName(), game.soundcheck());
-                    break;
-                case "second":
-                    game.secondChance();
-                    announceCard(player, "Second Chance");
-                    break;
-                case "attack":
-                    game.attack();
-                    announceCard(player, "Attack");
                     break;
                 case "pair":
                     playCatPair(game, player);
@@ -149,8 +138,36 @@ final class ConsoleGame {
         say("played", actor.getName(), messages.card(card));
     }
 
-    private void playSeeTheFuture(Game game) throws IOException {
-        say("future.cards", messages.cards(game.seeTheFuture()));
+    private void playAction(Game game, Player actor, Action action) throws IOException {
+        PendingAction pending = game.declareAction(action);
+        List<Integer> responses = readResponses(game, actor, pending);
+        if (responses == null || resolveCancellation(pending, responses)) {
+            return;
+        }
+        if (action == Action.FUTURE && !returnToActor(actor)) {
+            return;
+        }
+        ActionResult result = pending.resolve(responses);
+        if (action == Action.FUTURE) {
+            showFuture(result.getFutureCards());
+        } else if (action == Action.SOUNDCHECK) {
+            say("soundcheck", actor.getName(), result.getKittenCount());
+        } else {
+            announceCard(actor, pending.getCard());
+        }
+    }
+
+    private boolean returnToActor(Player actor) throws IOException {
+        say("handoff", actor.getName());
+        if (!waitForEnter("handoff.retry")) {
+            return false;
+        }
+        clearScreen();
+        return true;
+    }
+
+    private void showFuture(List<String> cards) throws IOException {
+        say("future.cards", messages.cards(cards));
         say("future.hide");
         waitForEnter("future.retry");
         clearScreen();
@@ -180,15 +197,22 @@ final class ConsoleGame {
             return;
         }
         String cat = pairs.get(pairChoice - 1);
-        String stolen = game.catPair(cat, targetSeat);
-        say("pair.played", actor.getName(), messages.card(cat));
-        say("pair.taken", players.get(targetSeat).getName());
-        say("handoff", actor.getName());
-        if (!waitForEnter("handoff.retry")) {
+        PendingAction pending = game.declareCatPair(cat, targetSeat);
+        List<Integer> responses = readResponses(game, actor, pending);
+        if (responses == null || resolveCancellation(pending, responses)) {
             return;
         }
-        clearScreen();
-        say("pair.reveal", messages.card(stolen));
+        ActionResult result = pending.resolve(responses);
+        say("pair.played", actor.getName(), messages.card(cat));
+        if (result.getStolenCard().isEmpty()) {
+            say("pair.noTarget");
+            return;
+        }
+        say("pair.taken", players.get(targetSeat).getName());
+        if (!returnToActor(actor)) {
+            return;
+        }
+        say("pair.reveal", messages.card(result.getStolenCard().orElseThrow()));
         say("pair.hide");
         waitForEnter("handoff.retry");
         clearScreen();
@@ -206,19 +230,82 @@ final class ConsoleGame {
             return;
         }
         Player donor = players.get(seat);
+        PendingAction pending = game.declareFavor(seat);
+        List<Integer> responses = readResponses(game, actor, pending);
+        if (responses == null || resolveCancellation(pending, responses)) {
+            return;
+        }
         clearScreen();
         say("handoff", seatLabel(donor, seat));
         if (!waitForEnter("handoff.retry")) {
             return;
         }
-        List<String> hand = donor.getHand();
+        List<String> hand = pending.favorChoices(responses);
+        if (hand.isEmpty()) {
+            pending.resolve(responses);
+            say("favor.noTarget");
+            say("favor.back", actor.getName());
+            return;
+        }
         listCards(hand);
         Integer card = readNumber("favor.choose", 1, hand.size());
         clearScreen();
         if (card != null) {
-            game.favor(seat, card - 1);
+            pending.resolve(responses, card - 1);
             say("favor.back", actor.getName());
         }
+    }
+
+    private List<Integer> readResponses(Game game, Player actor, PendingAction pending) throws IOException {
+        List<Player> players = game.getPlayers();
+        List<Integer> living = new ArrayList<>();
+        for (int seat = 0; seat < players.size(); seat++) {
+            if (players.get(seat).isAlive()) {
+                living.add(seat);
+            }
+        }
+        clearScreen();
+        say("nope.declared", actor.getName(), messages.card(pending.getCard()));
+        List<Integer> responses = new ArrayList<>();
+        int passes = 0;
+        int next = 0;
+        while (passes < living.size()) {
+            int seat = living.get(next);
+            String responder = seatLabel(players.get(seat), seat);
+            say("nope.prompt", responder, messages.text("command.nope"));
+            String line = input.readLine();
+            if (line == null) {
+                return null;
+            }
+            if (line.isBlank()) {
+                passes++;
+            } else if (messages.isNopeResponse(line)) {
+                responses.add(seat);
+                try {
+                    pending.validateResponses(responses);
+                } catch (GameActionException rejected) {
+                    responses.remove(responses.size() - 1);
+                    say("error." + rejected.getReason().name());
+                    continue;
+                }
+                say("nope.staged", responder, messages.card("Nope"));
+                passes = 0;
+            } else {
+                say("nope.retry", messages.text("command.nope"));
+                continue;
+            }
+            next = (next + 1) % living.size();
+        }
+        return responses;
+    }
+
+    private boolean resolveCancellation(PendingAction pending, List<Integer> responses) {
+        if (responses.size() % 2 == 0) {
+            return false;
+        }
+        pending.resolve(responses);
+        say("nope.canceled", messages.card(pending.getCard()));
+        return true;
     }
 
     private void listCards(List<String> cards) {
