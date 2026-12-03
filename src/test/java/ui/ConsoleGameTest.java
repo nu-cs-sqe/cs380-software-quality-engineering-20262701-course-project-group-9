@@ -39,7 +39,7 @@ class ConsoleGameTest {
         "Attack", "Shuffle", "Favor", "Skip"
     );
 
-    console("future\n\n").play(game);
+    console("future\n\n\n\n\n").play(game);
 
     String text = transcript();
     String clear = "\033[2J\033[H";
@@ -67,7 +67,7 @@ class ConsoleGameTest {
         Game game = new Game(List.of(new Player(10, "A", List.of("Favor")),
                 new Player(20, "Twin", List.of("Secret B")),
                 new Player(30, "Twin", List.of("Skip", "Defuse"))), List.of("Drawn"), 0);
-        console("favor\n0\n2\n\n0\n2\ndraw\n").play(game);
+        console("favor\n0\n2\n\n\n\n\n0\n2\ndraw\n").play(game);
         String text = transcript();
         assertTrue(text.contains("1. Twin (seat 2)"));
         assertTrue(text.contains("2. Twin (seat 3)"));
@@ -84,13 +84,13 @@ class ConsoleGameTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"favor\n", "favor\n1\n", "favor\n1\n\n", "favor\n1\n\nx\n"})
+    @ValueSource(strings = {"favor\n", "favor\n1\n\n\n", "favor\n1\n\n\n\n", "favor\n1\n\n\n\nx\n"})
     void interruptedFavorPreservesBothHands(String script) throws IOException {
         Game game = new Game(List.of(new Player(0, "A", List.of("Favor")),
                 new Player(1, "B", List.of("Defuse"))), List.of("Skip"), 0);
         console(script).play(game);
         assertTrue(transcript().contains("1. B (seat 2)"));
-        assertEquals(script.contains("\n\n"), transcript().contains("1. Defuse"));
+        assertEquals(script.contains("\n\n\n\n"), transcript().contains("1. Defuse"));
         assertFalse(transcript().contains("Pass the keyboard back"));
         assertEquals(List.of("Favor"), game.getCurrentPlayer().getHand());
         assertEquals(List.of("Defuse"), game.getPlayers().get(1).getHand());
@@ -115,7 +115,7 @@ class ConsoleGameTest {
     void privateFavorChoicesAreClearedAtEachKeyboardHandoff() throws IOException {
         Game game = new Game(List.of(new Player(0, "A", List.of("Favor")),
                 new Player(1, "B", List.of("Gift"))), List.of("Drawn"), 0);
-        console("favor\n1\n1\n\n1\n").play(game);
+        console("favor\n1\n\n\n1\n\n1\n").play(game);
         String text = transcript();
         String clear = "\033[2J\033[H";
         assertTrue(text.contains(clear + "Pass the keyboard to B"));
@@ -129,14 +129,14 @@ class ConsoleGameTest {
     @Test
     void soundcheckAnnouncesOnlyTheCountAndLetsTheSamePlayerDraw() throws IOException {
         Game game = game(List.of("Soundcheck"), "Secret A", "Exploding Kitten", "Secret B");
-        console(" SOUNDCHECK \ndraw\n").play(game);
+        console(" SOUNDCHECK \n\n\ndraw\n").play(game);
         String text = transcript();
         String[] lines = text.split("\\R");
         for (String command : List.of("draw", "skip", "future", "shuffle", "favor", "soundcheck", "hand")) {
             assertTrue(lines[0].contains(command), command);
         }
-        assertEquals("A played Soundcheck. Exploding Kittens detected: 1", lines[1]);
-        assertEquals(lines[0], lines[2]);
+        assertEquals("A played Soundcheck. Exploding Kittens detected: 1", lines[4]);
+        assertEquals(lines[0], lines[5]);
         assertFalse(text.contains("Secret A"));
         assertFalse(text.contains("Secret B"));
         assertTrue(text.contains("A drew a card."));
@@ -155,7 +155,7 @@ class ConsoleGameTest {
     @Test
     void skipThenKittenAnnouncesTheWinnerAndStopsReading() throws IOException {
         Game game = game(List.of("Skip"), "Exploding Kitten");
-        console("skip\ndraw\nunused\n").play(game);
+        console("skip\n\n\ndraw\nunused\n").play(game);
         String text = transcript();
         assertTrue(text.contains("A's turn"));
         assertTrue(text.contains("A played Skip."));
@@ -179,6 +179,7 @@ class ConsoleGameTest {
         assertTrue(transcript().contains("A drew a card."));
         assertFalse(transcript().contains("was eliminated"));
         assertFalse(transcript().contains("Nope"));
+        assertFalse(transcript().contains("to respond"));
         assertEquals(List.of("Favor", "Shuffle"), game.getPlayers().get(0).getHand());
         assertEquals("B", game.getCurrentPlayer().getName());
         assertFalse(transcript().contains("wins!"));
@@ -190,6 +191,7 @@ class ConsoleGameTest {
         Game game = game(List.of("Defuse"), "Exploding Kitten", "Favor");
         console("draw\nwhat\n-1\n2\n" + position + "\ndraw\n").play(game);
         assertTrue(transcript().contains("Defuse"));
+        assertFalse(transcript().contains("to respond"));
         assertTrue(transcript().contains("Enter a number from 0 to 1"));
         assertFalse(game.needsReinsertion());
         assertTrue(game.getPlayers().get(0).getHand().isEmpty());
@@ -247,7 +249,7 @@ class ConsoleGameTest {
                 "Attack", "Skip"
         );
 
-        console("second\ndraw\n").play(game);
+        console("second\n\n\ndraw\n").play(game);
 
         String text = transcript();
 
@@ -279,6 +281,7 @@ class ConsoleGameTest {
 
         // Missing card should produce an error.
         assertTrue(text.contains("No Second Chance card"));
+        assertFalse(text.contains("to respond"));
 
         // Player may draw normally after the invalid action.
         assertTrue(text.contains("A drew a card."));
@@ -302,7 +305,7 @@ class ConsoleGameTest {
                 0
         );
 
-        console("attack\ndraw\ndraw\n").play(game);
+        console("attack\n\n\ndraw\ndraw\n").play(game);
 
         String text = transcript();
 
@@ -351,7 +354,7 @@ class ConsoleGameTest {
                 0
         );
 
-        console("pair\n1\n1\n\n\n").play(game);
+        console("pair\n1\n1\n\n\n\n\n").play(game);
 
         String text = transcript();
 
@@ -454,6 +457,109 @@ class ConsoleGameTest {
         assertEquals(0, game.getCurrentPlayer().getId());
     }
 
+    @Test
+    void nopeWindowRejectsInvalidResponsesAndCancelsWithoutShowingFutureCards() throws IOException {
+        Game game = new Game(List.of(new Player(0, "A", List.of("See the Future")),
+                new Player(1, "B", List.of("Nope", "Private Hand"))), List.of("Private Pile"), 0);
+        console("future\nunknown\nnope\n\n NOPE \n\n\n").play(game);
+        String text = transcript();
+        assertTrue(text.contains("A (seat 1), enter nope to respond or press Enter to pass."));
+        assertTrue(text.contains("Enter nope or press Enter to pass."));
+        assertTrue(text.contains("You have no Nope card left for this response."));
+        assertTrue(text.contains("B (seat 2) announced Nope."));
+        assertTrue(text.contains("See the Future was canceled."));
+        assertFalse(text.contains("Private"));
+        assertTrue(game.getCurrentPlayer().getHand().isEmpty());
+        assertEquals(List.of("Private Hand"), game.getPlayers().get(1).getHand());
+    }
 
+    @Test
+    void actorCanCounterNopeInSpanish() throws IOException {
+        Game game = new Game(List.of(new Player(0, "A", List.of("Attack", "Nope")),
+                new Player(1, "B", List.of("Nope"))), List.of("Skip"), 0);
+        ConsoleGame ui = console("es\natacar\n\nNI HABLAR\nni hablar\n\n\n");
+        assertTrue(ui.chooseLanguage());
+        ui.play(game);
+        String text = transcript();
+        assertTrue(text.contains("A anuncia Ataque."));
+        assertTrue(text.contains("B (asiento 2), escribe ni hablar para responder o pulsa Intro para pasar."));
+        assertTrue(text.contains("B (asiento 2) anuncia Ni hablar."));
+        assertTrue(text.contains("A (asiento 1) anuncia Ni hablar."));
+        assertTrue(text.contains("A jugó Ataque."));
+        assertEquals(1, game.getCurrentPlayer().getId());
+        assertEquals(2, game.getTurnsRemaining());
+        assertTrue(game.getPlayers().stream().allMatch(player -> player.getHand().isEmpty()));
+    }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"attack\n", "attack\n\nnope\n", "attack\n\nnope\nnope\n\n"})
+    void endOfInputAbandonsTheUnresolvedChain(String script) throws IOException {
+        Game game = new Game(List.of(new Player(0, "A", List.of("Attack", "Nope")),
+                new Player(1, "B", List.of("Nope"))), List.of("Skip"), 0);
+        console(script).play(game);
+        assertEquals(List.of("Attack", "Nope"), game.getCurrentPlayer().getHand());
+        assertEquals(List.of("Nope"), game.getPlayers().get(1).getHand());
+        assertEquals(1, game.getTurnsRemaining());
+        assertFalse(transcript().contains("played Attack"));
+    }
+
+    @Test
+    void inputExceptionAbandonsTheUnresolvedChain() {
+        Game game = new Game(List.of(new Player(0, "A", List.of("Attack", "Nope")),
+                new Player(1, "B")), List.of("Skip"), 0);
+        BufferedReader failingInput = new InterruptingInput("attack\nnope\n");
+        ConsoleGame ui = new ConsoleGame(failingInput, new PrintStream(output, true, StandardCharsets.UTF_8));
+        assertThrows(IOException.class, () -> ui.play(game));
+        assertEquals(List.of("Attack", "Nope"), game.getCurrentPlayer().getHand());
+        assertEquals(1, game.getTurnsRemaining());
+    }
+
+    @Test
+    void favorStopsOnEofAtThePrivateChoiceEvenAfterTwoNopes() throws IOException {
+        Game game = new Game(List.of(new Player(0, "A", List.of("Favor", "Nope")),
+                new Player(1, "B", List.of("Nope", "Gift"))), List.of("Skip"), 0);
+        console("favor\n1\n\nnope\nnope\n\n\n\n").play(game);
+        assertTrue(transcript().contains("1. Gift"));
+        assertEquals(List.of("Favor", "Nope"), game.getCurrentPlayer().getHand());
+        assertEquals(List.of("Nope", "Gift"), game.getPlayers().get(1).getHand());
+    }
+
+    @Test
+    void canceledFavorNeverShowsDonorChoices() throws IOException {
+        Game game = new Game(List.of(new Player(0, "A", List.of("Favor")),
+                new Player(1, "B", List.of("Nope", "Gift"))), List.of("Skip"), 0);
+        console("favor\n1\n\nnope\n\n\n").play(game);
+        assertTrue(transcript().contains("Favor was canceled."));
+        assertFalse(transcript().contains("Gift"));
+        assertFalse(transcript().contains("Choose the card to give"));
+        assertTrue(game.getCurrentPlayer().getHand().isEmpty());
+        assertEquals(List.of("Gift"), game.getPlayers().get(1).getHand());
+    }
+
+    @Test
+    void fiveSeatWindowSkipsEliminatedSeatsAndReachesLastSeat() throws IOException {
+        Game game = new Game(List.of(new Player(0, "A"), new Player(1, "B", List.of("Skip")),
+                new Player(2, "C"), new Player(3, "D"), new Player(4, "E", List.of("Nope"))),
+                List.of("Exploding Kitten"), 0);
+        console("draw\nskip\n\n\n\nnope\n\n\n\n\n").play(game);
+        assertFalse(transcript().contains("A (seat 1), enter"));
+        assertTrue(transcript().contains("E (seat 5) announced Nope."));
+        assertTrue(transcript().contains("Skip was canceled."));
+        assertEquals(1, game.getCurrentPlayer().getId());
+    }
+
+    private static final class InterruptingInput extends BufferedReader {
+        private InterruptingInput(String script) {
+            super(new StringReader(script));
+        }
+
+        @Override
+        public String readLine() throws IOException {
+            String line = super.readLine();
+            if (line == null) {
+                throw new IOException("Interrupted input");
+            }
+            return line;
+        }
+    }
 }

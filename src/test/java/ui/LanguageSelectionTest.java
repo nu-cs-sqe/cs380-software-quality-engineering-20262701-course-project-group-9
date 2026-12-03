@@ -29,7 +29,7 @@ class LanguageSelectionTest {
     }
 
     private String transcript() {
-        return bytes.toString(StandardCharsets.UTF_8);
+        return bytes.toString(StandardCharsets.UTF_8).replace("\r\n", "\n");
     }
 
     @Test
@@ -66,7 +66,7 @@ class LanguageSelectionTest {
     @ValueSource(strings = {"en", "es"})
     void sameDeckSameWinnerInBothLanguages(String tag) throws IOException {
         boolean spanish = tag.equals("es");
-        String actions = spanish ? "MANO\natacar\nsaltar\nrobar\n" : "hand\nattack\nskip\ndraw\n";
+        String actions = spanish ? "MANO\natacar\nsaltar\n\n\nrobar\n" : "hand\nattack\nskip\n\n\ndraw\n";
         ConsoleGame ui = console(tag + "\n" + actions);
         Game game = new Game(List.of(new Player(0, "José", List.of("Skip")), new Player(1, "Ana")),
                 List.of("Exploding Kitten"), 0);
@@ -85,7 +85,7 @@ class LanguageSelectionTest {
 
     @Test
     void spanishFutureAndDefuseKeepHiddenCardsAndNamesIntact() throws IOException {
-        ConsoleGame ui = console("es\nfuturo\nno\n\nrobar\n-1\n1\n");
+        ConsoleGame ui = console("es\nfuturo\n\n\n\nno\n\nrobar\n-1\n1\n");
         Game game = new Game(List.of(new Player(0, "美咲", List.of("See the Future", "Defuse")),
                 new Player(1, "José")), List.of("Exploding Kitten", "Favor"), 0);
         assertTrue(ui.chooseLanguage());
@@ -93,7 +93,8 @@ class LanguageSelectionTest {
         String text = transcript();
         assertTrue(text.contains("Próximas cartas: [Gatito explosivo, Favor]"));
         assertTrue(text.contains("Pulsa Intro sin escribir nada."));
-        assertTrue(text.indexOf("\033[2J\033[H") > text.indexOf("Próximas cartas:"));
+        int reveal = text.indexOf("Próximas cartas:");
+        assertTrue(text.indexOf("\033[2J\033[H", reveal) > reveal);
         assertTrue(text.contains("Escribe un número entre 0 y 1."));
         assertTrue(text.contains("Turno de José"));
         assertFalse(game.needsReinsertion());
@@ -129,7 +130,7 @@ class LanguageSelectionTest {
 
     @Test
     void spanishCatPairRevealsTheStolenCardOnlyBetweenScreenClears() throws IOException {
-        ConsoleGame ui = console("es\npar\n1\n1\n\n\n");
+        ConsoleGame ui = console("es\npar\n1\n1\n\n\n\n\n");
         Game game = new Game(List.of(new Player(0, "Ana", List.of("Tacocat", "Tacocat")),
                 new Player(1, "José", List.of("Attack"))), List.of("Skip"), 0);
         assertTrue(ui.chooseLanguage());
@@ -148,7 +149,7 @@ class LanguageSelectionTest {
 
     @Test
     void spanishFavorReturnsTheKeyboardAfterTheDonorChooses() throws IOException {
-        ConsoleGame ui = console("es\nfavor\n1\n\n1\n");
+        ConsoleGame ui = console("es\nfavor\n1\n\n\n\n1\n");
         Game game = new Game(List.of(new Player(0, "Ana", List.of("Favor")),
                 new Player(1, "José", List.of("Attack"))), List.of("Skip"), 0);
         assertTrue(ui.chooseLanguage());
@@ -163,7 +164,7 @@ class LanguageSelectionTest {
 
     @Test
     void spanishShuffleOriginalCardsAndAttackUseTheSameGameRules() throws IOException {
-        ConsoleGame ui = console("es\nsonido\nsegunda\nbarajar\natacar\n");
+        ConsoleGame ui = console("es\nsonido\n\n\nsegunda\n\n\nbarajar\n\n\natacar\n\n\n");
         Game game = new Game(List.of(new Player(0, "Ana", List.of("Soundcheck", "Second Chance", "Shuffle", "Attack")),
                 new Player(1, "José")), List.of("Exploding Kitten"), 0);
         assertTrue(ui.chooseLanguage());
