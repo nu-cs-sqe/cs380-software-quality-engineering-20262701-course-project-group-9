@@ -10,13 +10,14 @@ public final class StandardDeck {
 
     public static List<String> createCards() {
         List<String> cards = new ArrayList<>();
-        for (String type : List.of("Exploding Kitten", "Attack", "Favor", "Shuffle", "Skip",
-                "Tacocat", "Cattermelon", "Hairy Potato Cat", "Beard Cat", "Rainbow-Ralphing Cat")) {
+        for (String type : List.of("Exploding Kitten", "Attack", "Skip")) {
+            cards.addAll(Collections.nCopies(3, type));
+        }
+        cards.addAll(Collections.nCopies(5, "Defuse"));
+        for (String type : List.of("Shuffle", "Nope", "See the Future", "Tacocat", "Hairy Potato Cat",
+                "Beard Cat", "Rainbow-Ralphing Cat")) {
             cards.addAll(Collections.nCopies(4, type));
         }
-        cards.addAll(Collections.nCopies(6, "Defuse"));
-        cards.addAll(Collections.nCopies(5, "Nope"));
-        cards.addAll(Collections.nCopies(5, "See the Future"));
         return cards;
     }
 }

@@ -1,6 +1,7 @@
 package domain;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 public final class GameSetup {
@@ -25,6 +26,7 @@ public final class GameSetup {
 
     private static List<String> createProjectDeck() {
         List<String> cards = StandardDeck.createCards();
+        cards.addAll(Collections.nCopies(4, "Favor"));
         cards.add("Soundcheck");
         cards.add("Second Chance");
         return cards;
