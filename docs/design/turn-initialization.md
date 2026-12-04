@@ -4,7 +4,7 @@ As a player, I want a valid starting player and turn order established during ga
 
 ## Acceptance criteria
 
-- Accept 2–5 players, using the existing PlayerSetup validation.
+- Accept 2–4 players, using the existing PlayerSetup validation.
 - Player indices correspond to the order used by PlayerNames, CardDistribution.getHands(), and the IDs proposed in PR #8.
 - The caller supplies a starting-player index from 0 through playerCount - 1.
 - Initialize a cyclic order beginning with that index, wrapping to 0, containing each player exactly once.
@@ -17,9 +17,9 @@ TurnInitialization(int playerCount, int startingPlayerIndex) stores the initial 
 
 The setup coordinator will pass the same player count to PlayerInitializer (PR #8), CardDistribution, and TurnInitialization, then use the current index to select the player and hand. Selecting a starting index is explicit so tests are deterministic; the eventual UI may choose it. No unapproved Player/PlayerInitializer code is copied or merged here.
 
-## Integration checks planned
+## Integration checks
 
-Once PR #8 is approved, test setup for 2 and 5 players: IDs/names/hands/order align; each hand contains 8 cards; draw pile contains playerCount - 1 kittens; the initial current player exists. Also test a nonzero starting index and failure propagation for invalid input. These end-to-end checks are planned, not yet implemented.
+GameSetupTest and StandardDeckTest cover two through four players, six-card hands, one fewer kitten than players, a nonzero starting seat and rejected inputs.
 
 ## Development process
 

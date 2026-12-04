@@ -1,20 +1,14 @@
-# Rules and project scope
+# Game rules and setup
 
-The [Canvas Project Resources page](https://canvas.northwestern.edu/courses/258102/pages/project-resources) links the publisher’s [Grab & Game instructions (2023)](https://cdn.shopify.com/s/files/1/0345/9180/1483/files/Exploding-Kittens_Grab-N-Game_Instructions_2023.pdf?v=1712786226). The team agreed to use the Canvas-linked rules. The current [standard deck design](../design/standard-deck.md) uses the 56-card Original Edition. Course-required original cards and the second win condition are project additions.
+Isaiah selected the 2023 Grab & Game setup linked by Canvas on December 4. The project uses the publisher’s 42-card base for two to four players and adds four Favors, one Soundcheck and one Second Chance. [Canvas project resources](https://canvas.northwestern.edu/courses/258102/pages/project-resources) · [Publisher’s setup steps 1–6](https://cdn.shopify.com/s/files/1/0345/9180/1483/files/Exploding-Kittens_Grab-N-Game_Instructions_2023.pdf?v=1712786226) · [Issue #30](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-9/issues/30)
 
-## Setup comparison
+| Players | Cards per hand | Spare Defuses available before dealing | Kittens added after dealing | Draw pile |
+| --- | --- | --- | --- | --- |
+| 2 | 6 | 3 | 1 | 34 |
+| 3 | 6 | 2 | 2 | 29 |
+| 4 | 6 | 1 | 3 | 24 |
 
-| Rule | Canvas Grab & Game, setup steps 1–6 | Current game on main |
-| --- | --- | --- |
-| Player count | 2–4 | 2–5 |
-| Base deck | 42 cards, including 3 kittens and 5 Defuses | 56 cards, including 4 kittens and 6 Defuses |
-| Starting hand | 1 guaranteed Defuse plus 5 cards (6 total) | 1 guaranteed Defuse plus 7 non-Defuse, non-kitten cards (8 total) |
-| Spare Defuses | Return all extras before the five-card deal. One of those random cards can be another Defuse. | Return all extras after the seven-card deal. Every starting hand has exactly one Defuse. |
-| Kittens in the draw pile | One fewer than the number of players, added after dealing | Same count and timing |
-
-For 2, 3, and 4 players, Grab & Game puts 3, 2, and 1 spare Defuses back into the deck before the deal. A five-player game is outside that edition’s range. The previously discussed two-extra limit came from a different edition. It does not appear in the Canvas rules.
-
-[Issue #30](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-9/issues/30) tracks how to reconcile the published rules, the team's existing setup tests, and the agreed card additions. Before changing behavior, record the supported player range and base deck, then run failing tests for the revised deal and its boundaries.
+Set aside all kittens and give each player a Defuse. Shuffle the spare Defuses with the other non-kitten cards and deal five more cards per player. A starting hand can contain more than one Defuse. Return one fewer kitten than the number of players to the remaining pile and shuffle it. See the [deck inventory](../design/standard-deck.md) and [test boundaries](../bva/CanvasSetup.md).
 
 ## Current gameplay
 

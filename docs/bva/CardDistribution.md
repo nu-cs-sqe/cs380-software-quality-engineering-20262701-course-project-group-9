@@ -4,12 +4,12 @@
 
 The Card Distribution feature performs the initial Exploding Kittens deal from a supplied deck.
 
-Each player receives one Defuse card and seven shuffled cards. The draw pile contains the remaining cards and exactly one fewer Exploding Kitten than the number of players.
+Each player receives one Defuse card and five shuffled non-kitten cards, which can include spare Defuses. The draw pile contains the remaining cards and exactly one fewer Exploding Kitten than the number of players.
 
 ## Input Partitions
 
-- Valid player counts from 2 through 5
-- Player counts below 2 or above 5
+- Valid player counts from 2 through 4
+- Player counts below 2 or above 4
 - Decks with enough or too few Defuse cards
 - Decks with enough or too few Exploding Kittens
 - Decks with enough or too few other cards
@@ -21,14 +21,14 @@ Each player receives one Defuse card and seven shuffled cards. The draw pile con
 
 | Test Case | State of the System | Expected Output | Implemented? |
 |---|---|---|---|
-| TC01 | 2 players and sufficient cards | Each player receives one Defuse and seven other cards | :white_check_mark: |
-| TC02 | 3 players and sufficient cards | Each player receives one Defuse and seven other cards | :white_check_mark: |
-| TC03 | 5 players and sufficient cards | Each player receives one Defuse and seven other cards | :white_check_mark: |
+| TC01 | 2 players and sufficient cards | Each player receives a guaranteed Defuse and five more cards | :white_check_mark: |
+| TC02 | 3 players and sufficient cards | Each player receives a guaranteed Defuse and five more cards | :white_check_mark: |
+| TC03 | 4 players and sufficient cards | Each player receives a guaranteed Defuse and five more cards | :white_check_mark: |
 | TC04 | 1 player | IllegalArgumentException | :white_check_mark: |
-| TC05 | 6 players | IllegalArgumentException | :white_check_mark: |
+| TC05 | 5 players | IllegalArgumentException | :white_check_mark: |
 | TC06 | Fewer than one Defuse per player | IllegalArgumentException | :white_check_mark: |
 | TC07 | Fewer than player count minus one Exploding Kittens | IllegalArgumentException | :white_check_mark: |
-| TC08 | Fewer than seven other cards per player | IllegalArgumentException | :white_check_mark: |
+| TC08 | Fewer than five additional cards per player after reserving Defuses | IllegalArgumentException | :white_check_mark: |
 | TC09 | Null deck | IllegalArgumentException | :white_check_mark: |
 | TC10 | Deck containing a null or blank card | IllegalArgumentException | :white_check_mark: |
 
@@ -36,7 +36,7 @@ Each player receives one Defuse card and seven shuffled cards. The draw pile con
 
 | Test Case | State of the System | Expected Output | Implemented? |
 |---|---|---|---|
-| TC11 | Distribution completed for 2 players | Hands are returned in player order with 8 cards each; changes to returned lists do not affect stored hands | :white_check_mark: |
+| TC11 | Distribution completed for 2 players | Hands are returned in player order with 6 cards each; changes to returned lists do not affect stored hands | :white_check_mark: |
 
 ### Method under test: `getDrawPile()`
 
@@ -56,5 +56,5 @@ Both fixtures use two players. A fixed random seed makes the expected outcome re
 
 | Case | Initial deck and observation | Expected result |
 | --- | --- | --- |
-| TC15, before the deal | Two Defuses, one kitten, and 15 ordinary cards labeled Card 0 through Card 14. Deal with seed 0. Inspect the leftover ordinary card independently of its position. | Card 0 remains in the draw pile. Dealing in input order would leave Card 14. |
-| TC16, after the deal | Three Defuses, one kitten, and exactly 14 ordinary cards. All ordinary cards are dealt. The two-card pile is assembled with the spare Defuse before the kitten. Deal with seed 4099. | The final pile is the kitten followed by the Defuse. This seed also swaps the two cards when the earlier shuffle is omitted, isolating the final shuffle. |
+| TC15, before the deal | Two Defuses, one kitten, and 11 ordinary cards labeled Card 0 through Card 10. Deal with seed 0. Inspect the leftover ordinary card independently of its position. | Card 0 remains in the draw pile. Dealing in input order would leave Card 10. |
+| TC16, after the deal | Two Defuses, one kitten and 11 ordinary cards. The two-card pile is assembled with the remaining ordinary card before the kitten. Deal with seed 4099. | The final pile is the kitten followed by the ordinary card. This seed also swaps the two cards when the earlier shuffle is omitted, isolating the final shuffle. |

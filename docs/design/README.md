@@ -9,7 +9,7 @@ Setup is split into small Java classes for validation, deck creation, dealing, a
 | PlayerInitializer | Create ordered players with unique IDs | PlayerSetup, PlayerNames, Player |
 | Player | Store ID, name, alive state, copied initial hand | None |
 | DeckSetup | Validate/copy supplied cards | None |
-| StandardDeck | Create fresh 56-card inventory | None |
+| StandardDeck | Create fresh 42-card Grab & Game inventory | None |
 | CardDistribution | Separate special cards, validate inventory, shuffle/deal, assemble pile | PlayerSetup, DeckSetup |
 | TurnInitialization | Validate starting index and construct cyclic order | PlayerSetup |
 | GameSetup | Coordinate setup and align dealt hands with players | PlayerInitializer, StandardDeck, DeckSetup, CardDistribution, TurnInitialization |

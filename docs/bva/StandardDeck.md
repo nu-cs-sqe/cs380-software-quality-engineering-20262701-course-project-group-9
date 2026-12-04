@@ -4,6 +4,6 @@ createCards() has no input boundary; test output inventory and independence part
 
 | ID | Method | State/input | Expected | Implemented |
 | --- | --- | --- | --- | --- |
-| SD01 | createCards() | Fresh call | Exactly 56 cards and exact counts of all 13 types; no extra types | Yes, StandardDeckTest.containsExactOriginalEditionCards |
+| SD01 | createCards() | Fresh call | Exactly 42 cards and exact counts of all 11 types; no extra types | Yes, StandardDeckTest.containsExactGrabAndGameCards |
 | SD02 | createCards() | Two calls; clear/mutate first list; call again | Mutable independent lists; other decks unchanged | Yes, StandardDeckTest.eachDeckIsIndependentAndMutable |
-| SD03 | createCards() through GameSetup | 2–5 players | Sufficient inventory; conservation and N-1 kittens after setup | Yes, StandardDeckTest.startsGameWithRealDeck |
+| SD03 | createCards() through GameSetup | 2–4 players | Sufficient inventory; conservation and N-1 kittens after setup | Yes, StandardDeckTest.startsGameWithRealDeck |

@@ -1,31 +1,22 @@
 # Game setup requirements
 
-## User story
-As a player, I want setup to create the players, distribute cards, and select a starting turn so that play can begin without manually organizing the deck.
+As a player, I want setup to create the players, deal their hands and start the first turn. The English and Spanish consoles use the same rules. [Canvas rules and project additions](game-rules.md)
 
-The criteria below describe the current implementation. The [Canvas rule comparison](game-rules.md) and [issue #30](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-9/issues/30) track the differences in player count, deck, hand size, and the timing of spare Defuses.
-
-## Acceptance criteria
 | ID | Requirement | Evidence |
 | --- | --- | --- |
-| S01 | Accept 2–5 players; reject 1 and 6 | PlayerSetupTest; GameSetupTest; StandardDeckTest |
-| S02 | Preserve player order, trim names, default empty names, assign IDs 0 through N-1 | PlayerInitializerTest; GameSetupTest |
-| S03 | Every player starts alive with eight cards: seven ordinary and one Defuse; no kitten in an initial hand | GameSetupTest; StandardDeckTest |
-| S04 | Draw pile has exactly N-1 kittens; preserve all other cards under current Defuse policy | StandardDeckTest.startsGameWithRealDeck |
-| S05 | Shuffle ordinary cards before dealing and draw pile after assembling | CardDistributionTest independently detects removal of the pre-deal shuffle and final pile shuffle (TC15 and TC16) |
-| S06 | Starting index must be 0 through N-1; cyclic order starts at that index | TurnInitializationTest |
-| S07 | Returned lists and caller-owned input lists cannot mutate stored setup | GameSetupTest; PlayerInitializerTest |
-| S08 | Default setup adds one Soundcheck to the 56-card Original Edition inventory before dealing | StandardDeckTest |
+| S01 | Support 2–4 players. Prompt again for an invalid count. | PlayerSetupTest, ConsoleGameTest, LanguageSelectionTest |
+| S02 | Preserve seat order, trim names, supply blank-name defaults, and assign IDs from 0 to N−1. | PlayerInitializerTest, GameSetupTest |
+| S03 | Every player starts alive with one guaranteed Defuse and five more cards. Spare Defuses are eligible to be dealt. Starting hands contain zero kittens. | CardDistributionTest, GameSetupTest |
+| S04 | Add N−1 kittens after the deal. Preserve all other cards across hands and pile. | StandardDeckTest.startsGameWithRealDeck |
+| S05 | Shuffle the non-kitten pool after reserving the guaranteed Defuses. Shuffle the draw pile again after adding the kittens. | CardDistributionTest shuffle cases |
+| S06 | Accept starting indices 0 through N−1 and begin cyclic turn order at the selected seat. | TurnInitializationTest |
+| S07 | Protect setup state against changes to input and returned lists. | GameSetupTest, CardDistributionTest |
+| S08 | Start default games from the 42-card Canvas base plus four Favors, one Soundcheck and one Second Chance. The supplied-deck constructor takes its inventory from the caller. | StandardDeckTest, GameSetupTest |
 
-## Use case: start a game
-Actor: player. Precondition: a future interface has collected count, ordered names, and starting index. Current domain API can be invoked directly by tests.
+## Starting a game
 
-1. Interface invokes GameSetup(count, names, start).
-2. System validates player count/names and starting index.
-3. System adds one Soundcheck to the standard deck, separates special cards, shuffles ordinary cards, and deals hands.
-4. System assembles/shuffles the remaining pile with N-1 kittens.
-5. System returns aligned players, initial hands, draw pile, and cyclic turn order.
+1. Choose a language, player count, names and first seat. The console repeats an invalid count or seat prompt in the selected language.
+2. Validate the setup and reserve one Defuse per player. Deal five cards to each player from the shuffled pool, including any spare Defuses.
+3. Add the required kittens to the remaining pile, shuffle and start the selected player’s turn.
 
-Alternative: an invalid count, mismatched name count, or invalid starting index raises IllegalArgumentException. A future controller should display a localized correction prompt and request valid input; that UI behavior is not implemented.
-
-Postcondition: setup data is ready for a future turn engine. No turn has advanced and no winner has been selected. Supplied-deck API additionally rejects null/blank cards and insufficient inventory. Null player-name inputs are outside the currently documented valid-input contract.
+The domain API rejects mismatched name counts, invalid seat indices, insufficient cards and null or blank card entries. See the [boundary cases](../bva/CanvasSetup.md).
