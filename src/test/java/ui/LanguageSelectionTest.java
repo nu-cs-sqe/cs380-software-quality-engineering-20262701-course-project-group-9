@@ -52,11 +52,11 @@ class LanguageSelectionTest {
     @ValueSource(strings = {"2", " ES "})
     void spanishSetupLocalizesErrorsAndDefaultNames(String choice) throws IOException {
         int pastLastLanguage = Messages.available().size() + 1;
-        console("0\n" + pastLastLanguage + "\nunknown\n" + choice + "\n1\n2\n\nJosé\n3\n1\n").start();
+        console("0\n" + pastLastLanguage + "\nunknown\n" + choice + "\n5\n2\n\nJosé\n3\n1\n").start();
         String text = transcript();
         assertEquals(4, text.split("Español", -1).length - 1);
         assertTrue(text.contains("¿Cuántas personas van a jugar?"));
-        assertTrue(text.contains("Escribe un número entre 2 y 5."));
+        assertTrue(text.contains("Escribe un número entre 2 y 4."));
         assertTrue(text.contains("Escribe un número entre 1 y 2."));
         assertTrue(text.contains("Turno de Jugador 1"));
         assertFalse(text.contains("How many players?"));

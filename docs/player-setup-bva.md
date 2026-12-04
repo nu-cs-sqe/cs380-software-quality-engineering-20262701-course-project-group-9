@@ -4,7 +4,7 @@
 
 The Player Setup feature validates the number of players before starting an Exploding Kittens game.
 
-A valid game must have between 2 and 5 players, inclusive.
+A valid game must have between 2 and 4 players, inclusive.
 
 ## Boundary Value Analysis
 
@@ -14,7 +14,7 @@ A valid game must have between 2 and 5 players, inclusive.
 | TC02 | 2 | Accept |
 | TC03 | 3 | Accept |
 | TC04 | 4 | Accept |
-| TC05 | 5 | Accept |
+| TC05 | 5 | Reject (IllegalArgumentException) |
 | TC06 | 6 | Reject (IllegalArgumentException) |
 
 ## Additional Test Cases
@@ -26,9 +26,9 @@ A valid game must have between 2 and 5 players, inclusive.
 
 ## Acceptance Criteria
 
-1. The system must allow games with 2 to 5 players.
+1. The system must allow games with 2 to 4 players.
 2. The system must reject player counts below 2.
-3. The system must reject player counts above 5.
+3. The system must reject player counts above 4.
 4. Invalid player counts must result in an IllegalArgumentException.
 5. Valid player counts must be stored correctly.
 

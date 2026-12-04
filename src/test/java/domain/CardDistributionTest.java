@@ -9,8 +9,8 @@ import org.junit.jupiter.api.Test;
 class CardDistributionTest {
 
     @Test
-    void initialDealShouldGiveEachPlayerOneDefuseAndSevenOtherCards() {
-        for (int playerCount : List.of(2, 3, 5)) {
+    void initialDealShouldGiveEachPlayerOneGuaranteedDefuseAndFiveMoreCards() {
+        for (int playerCount : List.of(2, 3, 4)) {
             CardDistribution distribution = new CardDistribution(
                     playerCount, createDeck(playerCount));
 
@@ -18,7 +18,7 @@ class CardDistributionTest {
 
             assertEquals(playerCount, hands.size());
             for (List<String> hand : hands) {
-                assertEquals(8, hand.size());
+                assertEquals(6, hand.size());
                 assertEquals(1, hand.stream()
                         .filter("Defuse"::equals)
                         .count());
@@ -57,24 +57,28 @@ class CardDistributionTest {
     }
 
     @Test
-    void fivePlayersShouldBeAccepted() {
+    void fourPlayersShouldBeAccepted() {
         CardDistribution distribution = new CardDistribution(
-                5, createDeck(5));
+                4, createDeck(4));
 
-        assertEquals(5, distribution.getHands().size());
+        assertEquals(4, distribution.getHands().size());
     }
 
     @Test
-    void remainingCardsShouldStayInDrawPile() {
-        int playerCount = 2;
-        List<String> deck = createDeck(playerCount);
-        deck.add("Defuse");
-        CardDistribution distribution = new CardDistribution(
-                playerCount, deck);
-
-        assertEquals(1, distribution.getDrawPile().stream()
-                .filter("Defuse"::equals)
-                .count());
+    void spareDefusesCanFillTheLastSlotsInTheDeal() {
+        for (int count : List.of(2, 3, 4)) {
+            List<String> deck = createDeck(count);
+            for (int spare = count; spare < 5; spare++) {
+                deck.remove(deck.size() - 1);
+                deck.add(0, "Defuse");
+            }
+            CardDistribution deal = new CardDistribution(count, deck);
+            long defusesInHands = deal.getHands().stream().flatMap(List::stream).filter("Defuse"::equals).count();
+            assertEquals(5, defusesInHands);
+            assertEquals(java.util.Collections.nCopies(count - 1, "Exploding Kitten"), deal.getDrawPile());
+            deck.remove(deck.size() - 1);
+            assertThrows(IllegalArgumentException.class, () -> new CardDistribution(count, deck));
+        }
     }
 
     @Test
@@ -82,7 +86,7 @@ class CardDistributionTest {
         assertThrows(IllegalArgumentException.class,
                 () -> new CardDistribution(1, createDeck(1)));
         assertThrows(IllegalArgumentException.class,
-                () -> new CardDistribution(6, createDeck(6)));
+                () -> new CardDistribution(5, createDeck(5)));
     }
 
     @Test
@@ -154,30 +158,30 @@ class CardDistributionTest {
         drawPile.clear();
 
         assertEquals(2, distribution.getHands().size());
-        assertEquals(8, distribution.getHands().get(0).size());
+        assertEquals(6, distribution.getHands().get(0).size());
         assertFalse(distribution.getDrawPile().isEmpty());
     }
 
     @Test
     void shufflesOrdinaryCardsBeforeDealing() {
         List<String> deck = createDeck(2);
-        deck.add("Card 14");
+        deck.add("Card 10");
 
         CardDistribution distribution = new CardDistribution(2, deck, new Random(0));
 
-        // Card 14 would be left over if the ordinary cards were dealt in input order.
+        // Card 10 would be left over if the ordinary cards were dealt in input order.
         assertTrue(distribution.getDrawPile().contains("Card 0"));
     }
 
     @Test
     void shufflesTheAssembledDrawPile() {
         List<String> deck = createDeck(2);
-        deck.add("Defuse");
+        deck.add("Card 10");
 
         CardDistribution distribution = new CardDistribution(2, deck, new Random(4099));
 
-        // All ordinary cards are dealt. Only the spare Defuse and the kitten remain.
-        assertEquals(List.of("Exploding Kitten", "Defuse"), distribution.getDrawPile());
+        // The kitten is appended last. This seed swaps the final two cards.
+        assertEquals("Exploding Kitten", distribution.getDrawPile().get(0));
     }
 
     private List<String> createDeck(int playerCount) {
@@ -188,7 +192,7 @@ class CardDistributionTest {
         for (int i = 0; i < playerCount - 1; i++) {
             deck.add("Exploding Kitten");
         }
-        for (int i = 0; i < playerCount * 7; i++) {
+        for (int i = 0; i < playerCount * 5; i++) {
             deck.add("Card " + i);
         }
         return deck;

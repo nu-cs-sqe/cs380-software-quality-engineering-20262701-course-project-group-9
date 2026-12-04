@@ -1,5 +1,7 @@
 # BVA index
 
+[Canvas setup boundaries](CanvasSetup.md) cover the 2–4 player deal, six-card hands, spare Defuses and final draw-pile sizes.
+
 | Non-view class | Analysis |
 | --- | --- |
 | PlayerSetup | [Player count](../player-setup-bva.md) |

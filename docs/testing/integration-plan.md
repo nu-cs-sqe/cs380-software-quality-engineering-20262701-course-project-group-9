@@ -7,9 +7,9 @@ Run setup tests with the real classes so we check how they work together, includ
 
 | ID | Boundary/scenario | Expected result | Test/status |
 | --- | --- | --- | --- |
-| IT01 | Real setup with 2,3,4,5 players | IDs/names/hands align, alive players, eight cards each, N-1 kittens | GameSetupTest.initializesRealComponentsTogether; implemented |
+| IT01 | Real setup with 2, 3 or 4 players | IDs/names/hands align, alive players, six cards each, N-1 kittens | GameSetupTest.initializesRealComponentsTogether; implemented |
 | IT02 | Real standard deck, first/last starting index | All card frequencies conserved except removed surplus kittens; correct current player | StandardDeckTest.startsGameWithRealDeck; implemented |
-| IT03 | Count 1/6, start -1/N, mismatched names, invalid supplied deck | Reject setup without publishing a usable game | GameSetupTest; StandardDeckTest; implemented |
+| IT03 | Count 1/5/6, start -1/N, mismatched names, invalid supplied deck | Reject setup without publishing a usable game | GameSetupTest; StandardDeckTest; implemented |
 | IT04 | Caller mutates names/deck/getter lists | Stored players/hands/order/pile unchanged | GameSetupTest.protectsStateAndUsesDefaultName; implemented |
 | IT05 | Controller submits valid/invalid setup | Valid view shown; localized validation shown for invalid input | ConsoleGameTest and LanguageSelectionTest cover setup, default names, and retries in English and Spanish. |
 | IT06 | Play/pass then ordinary draw | Hand/pile/current player updated once, card conservation maintained | GameTest and ConsoleGameTest cover ordinary draw, hand changes and turn advancement. |

@@ -7,6 +7,7 @@ import domain.Game.PendingAction;
 import domain.GameActionException;
 import domain.GameSetup;
 import domain.Player;
+import domain.PlayerSetup;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.PrintStream;
@@ -62,7 +63,7 @@ final class ConsoleGame {
         if (!chooseLanguage()) {
             return;
         }
-        Integer count = readNumber("setup.count", 2, 5);
+        Integer count = readNumber("setup.count", PlayerSetup.MIN_PLAYERS, PlayerSetup.MAX_PLAYERS);
         if (count == null) {
             return;
         }

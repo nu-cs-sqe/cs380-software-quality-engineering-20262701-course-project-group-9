@@ -19,9 +19,8 @@ class PlayerSetupTest {
     }
 
     @Test
-    void fivePlayersShouldBeAccepted() {
-        PlayerSetup setup = new PlayerSetup(5);
-        assertEquals(5, setup.getPlayerCount());
+    void fivePlayersShouldBeRejected() {
+        assertThrows(IllegalArgumentException.class, () -> new PlayerSetup(5));
     }
 
     @Test

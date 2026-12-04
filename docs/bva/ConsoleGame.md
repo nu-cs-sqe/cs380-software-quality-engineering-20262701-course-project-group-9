@@ -4,8 +4,8 @@ The console uses GameSetup for dealing and Game for all turn and winner decision
 
 | Input or state | Expected result |
 | --- | --- |
-| Player count 1, 6, or text | Explain the range and ask again |
-| Player count 2 or 5 | Collect one name per seat; an empty name uses the domain default |
+| Player count 1, 5, or text | Explain the range and ask again |
+| Player count 2 or 4 | Collect one name per seat; an empty name uses the domain default |
 | First player 0 or N+1, then 1 or N | Reject the invalid seats and start at the selected valid seat |
 | Unknown command or Skip without a Skip card | Same player keeps the turn; no card is drawn |
 | Hand command, then ordinary draw | Show only the current hand on request; drawing advances once |

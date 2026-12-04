@@ -98,6 +98,12 @@ PRs #22 and #23 merged Favor, See the Future, and Shuffle. The Soundcheck featur
 
 ## Week 10 (11/30–12/6)
 
+### Canvas setup, December 4
+
+Isaiah selected the 2–4 player Canvas deal for [issue #30](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-9/issues/30). [PR #42](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-9/pull/42) uses the 42-card base plus four Favors, Soundcheck and Second Chance. Spare Defuses enter the pre-deal shuffle. Players start with six cards and the draw pile holds 34, 29 or 24 cards.
+
+The [boundary cases](../bva/CanvasSetup.md) came first in `06c1307`. The previous setup failed 28 tests in `f43e024`. The implementation in `5c50b6d` passed all 263 branch tests. Checkstyle and SpotBugs reported zero findings. PIT killed all 29 mutations across PlayerSetup, StandardDeck, CardDistribution and GameSetup, and JaCoCo covered every line and branch in those classes. Both launch languages rejected one and five players and started a six-card game at the last seat for each valid count. Austin’s review is pending.
+
 ### English and Spanish, November 30
 
 After Cat Pair merged in [PR #37](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-9/pull/37), Isaiah opened [PR #38](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-9/pull/38) for [issue #28](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-9/issues/28). The [boundary analysis](../bva/LanguageSelection.md) came first (`e4d0adb`). Ten cases compiled and failed on the English-only game (`7fe1d1d`) before the implementation (`3bf1eb2`). The console now uses the selected language through setup, card actions, private reveals, and the winner announcement.
