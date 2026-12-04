@@ -17,6 +17,7 @@ Run setup tests with the real classes so we check how they work together, includ
 | IT08 | Attack/Skip and eliminated-player traversal | Correct outstanding turn count and next living player | Skip and traversal tested. Attack and outstanding turns pending. |
 | IT09 | Final elimination | Exactly one winner; further game actions rejected | GameTest verifies action rejection. ConsoleGameTest verifies the winner message and that input consumption stops. |
 | IT10 | English and Spanish with non-ASCII names | Same domain state, translated display, names preserved | LanguageSelectionTest runs a fixed deck to the same winner in both languages and checks private reveals. |
+| IT11 | Second Cat Pair steal, English and Spanish | Winning steal transfers a card, clears the private reveal, announces the winner, and ends input | `CatPairWinTest` covers independent players and Nope responses. `LanguageSelectionTest.winningPairClearsPrivateRevealThenAnnouncesWinnerAndStops` checks both languages and the unread next command. |
 
 ## Execution and evidence
 Run ./gradlew test --tests domain.GameSetupTest --tests domain.StandardDeckTest for setup integration. These tests intentionally run in the ordinary JUnit task so CI cannot omit them. Run ./gradlew clean build qualityCheck --continue --no-daemon for all checks. Reports: build/reports/tests/test, build/reports/jacoco/test, build/reports/pitest, build/reports/checkstyle, build/reports/spotbugs.
