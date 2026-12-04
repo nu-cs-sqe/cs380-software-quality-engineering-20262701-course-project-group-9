@@ -212,15 +212,15 @@ class ConsoleGameTest {
 
     @Test
     void startsTwoPlayerGameAfterBadCountsAndSeats() throws IOException {
-        console("en\none\n1\n6\n2\n\nBee\n0\n3\n1\n").start();
-        assertTrue(transcript().contains("Enter a number from 2 to 5"));
+        console("en\none\n1\n5\n2\n\nBee\n0\n3\n1\n").start();
+        assertTrue(transcript().contains("Enter a number from 2 to 4"));
         assertTrue(transcript().contains("Enter a number from 1 to 2"));
         assertTrue(transcript().contains("Player 1's turn"));
     }
 
     @Test
-    void startsAtTheLastOfFiveSeats() throws IOException {
-        console("en\n5\nA\nB\nC\nD\nJosé\n5\n").start();
+    void startsAtTheLastOfFourSeats() throws IOException {
+        console("en\n4\nA\nB\nC\nJosé\n4\n").start();
         assertTrue(transcript().contains("José's turn"));
     }
 
@@ -228,7 +228,7 @@ class ConsoleGameTest {
     @ValueSource(strings = {"", "2\nA\nB\n"})
     void endOfInputAtNumericSetupPromptsStopsBeforeFirstTurn(String script) throws IOException {
         console("en\n" + script).start();
-        assertTrue(transcript().contains("How many players? (2-5)"));
+        assertTrue(transcript().contains("How many players? (2-4)"));
         if (!script.isEmpty()) {
             assertTrue(transcript().contains("Which player goes first?"));
         }
@@ -537,13 +537,13 @@ class ConsoleGameTest {
     }
 
     @Test
-    void fiveSeatWindowSkipsEliminatedSeatsAndReachesLastSeat() throws IOException {
+    void fourSeatWindowSkipsEliminatedSeatsAndReachesLastSeat() throws IOException {
         Game game = new Game(List.of(new Player(0, "A"), new Player(1, "B", List.of("Skip")),
-                new Player(2, "C"), new Player(3, "D"), new Player(4, "E", List.of("Nope"))),
+                new Player(2, "C"), new Player(3, "D", List.of("Nope"))),
                 List.of("Exploding Kitten"), 0);
-        console("draw\nskip\n\n\n\nnope\n\n\n\n\n").play(game);
+        console("draw\nskip\n\n\nnope\n\n\n\n").play(game);
         assertFalse(transcript().contains("A (seat 1), enter"));
-        assertTrue(transcript().contains("E (seat 5) announced Nope."));
+        assertTrue(transcript().contains("D (seat 4) announced Nope."));
         assertTrue(transcript().contains("Skip was canceled."));
         assertEquals(1, game.getCurrentPlayer().getId());
     }

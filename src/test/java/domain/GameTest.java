@@ -113,7 +113,7 @@ class GameTest {
         game.getPlayers().get(0).eliminate();
         assertTrue(game.getCurrentPlayer().isAlive());
         assertTrue(game.getWinner().isEmpty());
-        assertEquals(8, game.getCurrentPlayer().getHand().size());
+        assertEquals(6, game.getCurrentPlayer().getHand().size());
         assertEquals(setup.getDrawPile().size(), game.getDrawPileSize());
     }
 }

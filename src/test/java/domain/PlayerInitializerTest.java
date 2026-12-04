@@ -19,15 +19,6 @@ public class PlayerInitializerTest {
     }
 
     @Test
-    void fivePlayersShouldBeCreated() {
-        PlayerInitializer initializer = new PlayerInitializer(
-            5, Arrays.asList("A", "B", "C", "D", "E")
-        );
-
-        assertEquals(5, initializer.getPlayers().size());
-    }
-
-    @Test
     void onePlayerShouldBeRejected() {
         assertThrows(IllegalArgumentException.class, () ->
             new PlayerInitializer(1, Arrays.asList("Alice"))
@@ -35,10 +26,10 @@ public class PlayerInitializerTest {
     }
 
     @Test
-    void sixPlayersShouldBeRejected() {
+    void fivePlayersShouldBeRejected() {
         assertThrows(IllegalArgumentException.class, () ->
             new PlayerInitializer(
-                6, Arrays.asList("A", "B", "C", "D", "E", "F")
+                5, Arrays.asList("A", "B", "C", "D", "E")
             )
         );
     }

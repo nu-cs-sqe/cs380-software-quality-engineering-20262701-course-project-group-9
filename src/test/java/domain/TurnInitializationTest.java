@@ -26,22 +26,20 @@ class TurnInitializationTest {
                 Arguments.of(2, 0, List.of(0, 1)),
                 Arguments.of(3, 0, List.of(0, 1, 2)),
                 Arguments.of(4, 0, List.of(0, 1, 2, 3)),
-                Arguments.of(5, 0, List.of(0, 1, 2, 3, 4)),
                 Arguments.of(2, 1, List.of(1, 0)),
                 Arguments.of(3, 2, List.of(2, 0, 1)),
                 Arguments.of(4, 3, List.of(3, 0, 1, 2)),
-                Arguments.of(5, 4, List.of(4, 0, 1, 2, 3)),
-                Arguments.of(5, 2, List.of(2, 3, 4, 0, 1)));
+                Arguments.of(4, 2, List.of(2, 3, 0, 1)));
     }
 
     @ParameterizedTest
-    @ValueSource(ints = {-1, 0, 1, 6, Integer.MIN_VALUE, Integer.MAX_VALUE})
+    @ValueSource(ints = {-1, 0, 1, 5, 6, Integer.MIN_VALUE, Integer.MAX_VALUE})
     void rejectsInvalidPlayerCounts(int count) {
         assertThrows(IllegalArgumentException.class, () -> new TurnInitialization(count, 0));
     }
 
     @ParameterizedTest
-    @CsvSource({"2, -1", "2, 2", "5, -1", "5, 5", "5, -2147483648", "5, 2147483647"})
+    @CsvSource({"2, -1", "2, 2", "4, -1", "4, 4", "4, -2147483648", "4, 2147483647"})
     void rejectsInvalidStartingPlayer(int count, int start) {
         assertThrows(IllegalArgumentException.class, () -> new TurnInitialization(count, start));
     }
@@ -59,10 +57,10 @@ class TurnInitializationTest {
     @Test
     void separateGamesKeepIndependentOrders() {
         TurnInitialization first = new TurnInitialization(2, 0);
-        TurnInitialization second = new TurnInitialization(5, 4);
+        TurnInitialization second = new TurnInitialization(4, 3);
         assertEquals(List.of(0, 1), first.getTurnOrder());
         assertEquals(0, first.getCurrentPlayerIndex());
-        assertEquals(List.of(4, 0, 1, 2, 3), second.getTurnOrder());
-        assertEquals(4, second.getCurrentPlayerIndex());
+        assertEquals(List.of(3, 0, 1, 2), second.getTurnOrder());
+        assertEquals(3, second.getCurrentPlayerIndex());
     }
 }

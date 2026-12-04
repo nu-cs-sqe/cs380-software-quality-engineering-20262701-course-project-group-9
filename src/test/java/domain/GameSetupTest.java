@@ -22,7 +22,7 @@ class GameSetupTest {
     }
 
     @ParameterizedTest
-    @ValueSource(ints = {2, 3, 4, 5})
+    @ValueSource(ints = {2, 3, 4})
     void initializesRealComponentsTogether(int count) {
         List<String> source = deck();
         GameSetup game = new GameSetup(count, names(count), source, count - 1);
@@ -32,15 +32,16 @@ class GameSetupTest {
             assertEquals(i, player.getId());
             assertEquals("Alice", player.getName());
             assertTrue(player.isAlive());
-            assertEquals(8, player.getHand().size());
-            assertEquals(1, Collections.frequency(player.getHand(), "Defuse"));
-            assertEquals(7, Collections.frequency(player.getHand(), "Skip"));
+            assertEquals(6, player.getHand().size());
+            assertTrue(player.getHand().contains("Defuse"));
             assertFalse(player.getHand().contains("Exploding Kitten"));
         }
         assertEquals(count - 1, Collections.frequency(game.getDrawPile(), "Exploding Kitten"));
-        assertEquals(40 - 7 * count, Collections.frequency(game.getDrawPile(), "Skip"));
-        assertEquals(6 - count, Collections.frequency(game.getDrawPile(), "Defuse"));
-        assertEquals(45 + count, game.getDrawPile().size() + 8 * count);
+        List<String> inPlay = new ArrayList<>(game.getDrawPile());
+        game.getPlayers().forEach(player -> inPlay.addAll(player.getHand()));
+        assertEquals(40, Collections.frequency(inPlay, "Skip"));
+        assertEquals(6, Collections.frequency(inPlay, "Defuse"));
+        assertEquals(45 + count, game.getDrawPile().size() + 6 * count);
         assertEquals(count - 1, game.getCurrentPlayerIndex());
         List<Integer> expected = new ArrayList<>();
         expected.add(count - 1);
@@ -52,7 +53,7 @@ class GameSetupTest {
     }
 
     @ParameterizedTest
-    @ValueSource(ints = {1, 6})
+    @ValueSource(ints = {1, 5, 6})
     void rejectsInvalidCounts(int count) {
         assertThrows(IllegalArgumentException.class, () -> new GameSetup(count, names(count), deck(), 0));
     }
@@ -89,8 +90,8 @@ class GameSetupTest {
         assertEquals(2, game.getPlayers().size());
         assertEquals("Player 1", game.getPlayers().get(0).getName());
         assertEquals("Bob", game.getPlayers().get(1).getName());
-        assertEquals(8, game.getPlayers().get(0).getHand().size());
-        assertEquals(31, game.getDrawPile().size());
+        assertEquals(6, game.getPlayers().get(0).getHand().size());
+        assertEquals(35, game.getDrawPile().size());
         assertEquals(List.of(0, 1), game.getTurnOrder());
         assertEquals(0, game.getCurrentPlayerIndex());
     }

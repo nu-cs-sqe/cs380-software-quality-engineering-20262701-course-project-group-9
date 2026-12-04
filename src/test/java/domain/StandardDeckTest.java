@@ -12,12 +12,12 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 class StandardDeckTest {
     @Test
-    void containsExactOriginalEditionCards() {
+    void containsExactGrabAndGameCards() {
         Map<String, Integer> expected = Map.ofEntries(
-            Map.entry("Exploding Kitten", 4), Map.entry("Defuse", 6),
-            Map.entry("Attack", 4), Map.entry("Favor", 4), Map.entry("Shuffle", 4),
-            Map.entry("Skip", 4), Map.entry("Nope", 5), Map.entry("See the Future", 5),
-            Map.entry("Tacocat", 4), Map.entry("Cattermelon", 4), Map.entry("Hairy Potato Cat", 4),
+            Map.entry("Exploding Kitten", 3), Map.entry("Defuse", 5),
+            Map.entry("Attack", 3), Map.entry("Shuffle", 4),
+            Map.entry("Skip", 3), Map.entry("Nope", 4), Map.entry("See the Future", 4),
+            Map.entry("Tacocat", 4), Map.entry("Hairy Potato Cat", 4),
             Map.entry("Beard Cat", 4), Map.entry("Rainbow-Ralphing Cat", 4)
         );
         List<String> cards = StandardDeck.createCards();
@@ -25,7 +25,7 @@ class StandardDeckTest {
         for (String card : cards) {
             actual.merge(card, 1, Integer::sum);
         }
-        assertEquals(56, cards.size());
+        assertEquals(42, cards.size());
         assertEquals(expected, actual);
     }
 
@@ -35,21 +35,21 @@ class StandardDeckTest {
         List<String> second = StandardDeck.createCards();
         first.clear();
         first.add("custom card");
-        assertEquals(56, second.size());
+        assertEquals(42, second.size());
         assertFalse(second.contains("custom card"));
         assertEquals(second, StandardDeck.createCards());
     }
 
     @ParameterizedTest
-    @ValueSource(ints = {2, 3, 4, 5})
+    @ValueSource(ints = {2, 3, 4})
     void startsGameWithRealDeck(int count) {
         for (int start : new int[] {0, count - 1}) {
             GameSetup game = new GameSetup(count, Collections.nCopies(count, "Player"), start);
             assertEquals(count, game.getPlayers().size());
             Map<String, Integer> combined = new HashMap<>();
             for (Player player : game.getPlayers()) {
-                assertEquals(8, player.getHand().size());
-                assertEquals(1, Collections.frequency(player.getHand(), "Defuse"));
+                assertEquals(6, player.getHand().size());
+                assertTrue(player.getHand().contains("Defuse"));
                 assertFalse(player.getHand().contains("Exploding Kitten"));
                 for (String card : player.getHand()) {
                     combined.merge(card, 1, Integer::sum);
@@ -63,17 +63,18 @@ class StandardDeckTest {
                 expected.merge(card, 1, Integer::sum);
             }
             expected.put("Exploding Kitten", count - 1);
+            expected.put("Favor", 4);
             expected.put("Soundcheck", 1);
             expected.put("Second Chance", 1);
             assertEquals(expected, combined);
             assertEquals(count - 1, Collections.frequency(game.getDrawPile(), "Exploding Kitten"));
-            assertEquals(53 - 7 * count, game.getDrawPile().size());
+            assertEquals(List.of(34, 29, 24).get(count - 2).intValue(), game.getDrawPile().size());
             assertEquals(start, game.getCurrentPlayerIndex());
         }
     }
 
     @ParameterizedTest
-    @ValueSource(ints = {1, 6})
+    @ValueSource(ints = {1, 5, 6})
     void rejectsInvalidCount(int count) {
         assertThrows(IllegalArgumentException.class,
             () -> new GameSetup(count, Collections.nCopies(count, "Player"), 0));
