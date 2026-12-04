@@ -128,6 +128,24 @@ class LanguageSelectionTest {
                 + "Elige un número o un código de idioma de la lista."));
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"en", "es"})
+    void winningPairClearsPrivateRevealThenAnnouncesWinnerAndStops(String language) throws IOException {
+        boolean spanish = language.equals("es");
+        String pair = (spanish ? "par" : "pair") + "\n1\n1\n\n\n\n\n";
+        ConsoleGame ui = console(language + "\n" + pair + pair + (spanish ? "robar\n" : "draw\n"));
+        Game game = new Game(List.of(new Player(0, "Ana", List.of("Tacocat", "Tacocat", "Beard Cat", "Beard Cat")),
+                new Player(1, "Bo", List.of("Attack", "Attack"))), List.of("Skip"), 0);
+        assertTrue(ui.chooseLanguage());
+        ui.play(game);
+        String reveal = spanish ? "Carta robada: Ataque" : "Stolen card: Attack";
+        String hide = spanish ? "Pulsa Intro para ocultar la carta." : "Press Enter to hide the card.";
+        String winner = spanish ? "¡Ana gana al robar dos cartas con pares de gatos!" : "Ana wins with two Cat Pair steals!";
+        String clear = "\033[2J\033[H";
+        assertTrue(transcript().endsWith(clear + reveal + "\n" + hide + "\n" + clear + winner + "\n"));
+        assertEquals(1, game.getDrawPileSize());
+    }
+
     @Test
     void spanishCatPairRevealsTheStolenCardOnlyBetweenScreenClears() throws IOException {
         ConsoleGame ui = console("es\npar\n1\n1\n\n\n\n\n");
