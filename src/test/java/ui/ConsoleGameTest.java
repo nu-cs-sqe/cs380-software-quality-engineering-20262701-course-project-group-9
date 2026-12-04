@@ -84,7 +84,7 @@ class ConsoleGameTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"favor\n", "favor\n1\n\n\n", "favor\n1\n\n\n\n", "favor\n1\n\n\n\nx\n"})
+    @ValueSource(strings = {"favor\n", "favor\n1\n", "favor\n1\n\n\n", "favor\n1\n\n\n\n", "favor\n1\n\n\n\nx\n"})
     void interruptedFavorPreservesBothHands(String script) throws IOException {
         Game game = new Game(List.of(new Player(0, "A", List.of("Favor")),
                 new Player(1, "B", List.of("Defuse"))), List.of("Skip"), 0);
@@ -425,8 +425,9 @@ class ConsoleGameTest {
         assertEquals(1, game.getCurrentPlayer().getId());
     }
 
-    @Test
-    void interruptedPairSelectionPreservesHands() throws IOException {
+    @ParameterizedTest
+    @ValueSource(strings = {"pair\n", "pair\n1\n", "pair\n1\n1\n"})
+    void interruptedPairSelectionPreservesHands(String script) throws IOException {
         Game game = new Game(
                 List.of(
                         new Player(
@@ -442,7 +443,7 @@ class ConsoleGameTest {
                 0
         );
 
-        console("pair\n1\n").play(game);
+        console(script).play(game);
 
         assertEquals(
                 List.of("Tacocat", "Tacocat"),
@@ -551,6 +552,31 @@ class ConsoleGameTest {
         assertTrue(text.indexOf("Pass the keyboard back to A.") > empty);
         assertFalse(text.contains("Choose the card to give."));
         assertTrue(game.getPlayers().stream().allMatch(player -> player.getHand().isEmpty()));
+    }
+
+    @Test
+    void canceledPairSpendsTheCatsWithoutShowingTheTargetsCard() throws IOException {
+        Game game = new Game(List.of(new Player(0, "A", List.of("Tacocat", "Tacocat")),
+                new Player(1, "B", List.of("Nope", "Private Gift"))), List.of("Drawn"), 0);
+        console("pair\n1\n1\n\nnope\n\n\n").play(game);
+
+        assertTrue(transcript().contains("Tacocat was canceled."));
+        assertFalse(transcript().contains("Private Gift"));
+        assertTrue(game.getCurrentPlayer().getHand().isEmpty());
+        assertEquals(List.of("Private Gift"), game.getPlayers().get(1).getHand());
+    }
+
+    @Test
+    void stolenCardStaysHiddenIfTheActorNeverAcceptsTheKeyboard() throws IOException {
+        Game game = new Game(List.of(new Player(0, "A", List.of("Tacocat", "Tacocat")),
+                new Player(1, "B", List.of("Private Gift"))), List.of("Drawn"), 0);
+        console("pair\n1\n1\n\n\n").play(game);
+
+        assertTrue(transcript().contains("A random card was stolen from B."));
+        assertTrue(transcript().contains("Pass the keyboard to A"));
+        assertFalse(transcript().contains("Private Gift"));
+        assertEquals(List.of("Private Gift"), game.getCurrentPlayer().getHand());
+        assertTrue(game.getPlayers().get(1).getHand().isEmpty());
     }
 
     @Test

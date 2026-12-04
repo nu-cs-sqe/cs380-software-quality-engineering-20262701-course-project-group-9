@@ -42,6 +42,7 @@ class NopeTest {
     void invalidResponseChainsAreAtomicAndCanBeRetried() {
         Game game = game(List.of("Skip"), List.of("Nope"), "Attack");
         PendingAction pending = game.declareAction(Action.SKIP);
+        rejected(INVALID_ACTION, () -> pending.favorChoices(List.of()));
         rejected(NO_NOPE, () -> pending.resolve(List.of(1, 0)));
         rejected(NO_NOPE, () -> pending.resolve(List.of(1, 1)));
         rejected(INVALID_RESPONDER, () -> pending.resolve(List.of(1, -1)));
@@ -62,6 +63,7 @@ class NopeTest {
                 List.of("Exploding Kitten"), 0);
         game.draw();
         PendingAction pending = game.declareAction(Action.SKIP);
+        assertEquals(List.of(2), game.catPairTargets());
         rejected(INVALID_RESPONDER, () -> pending.resolve(List.of(2, 0)));
         assertEquals(List.of("Nope"), game.getPlayers().get(0).getHand());
         assertEquals(List.of("Nope"), game.getPlayers().get(2).getHand());
@@ -72,11 +74,15 @@ class NopeTest {
     void rejectsInvalidDeclarationsBeforeResponses() {
         List<String> originalHand = List.of("Second Chance", "Favor", "Tacocat", "Cattermelon", "Nope");
         Game game = game(originalHand, List.of("Nope", "Gift"));
+        rejected(INVALID_ACTION, () -> game.declareAction(Action.FAVOR));
+        rejected(INVALID_ACTION, () -> game.declareAction(Action.CAT_PAIR));
+        rejected(INVALID_ACTION, () -> game.declareCatPair(null, 1));
         rejected(NO_ATTACK, () -> game.declareAction(Action.ATTACK));
         rejected(EMPTY_PILE, () -> game.declareAction(Action.SECOND));
         rejected(NEED_PAIR, () -> game.declareCatPair("Tacocat", 1));
         rejected(INVALID_TARGET, () -> game.declareFavor(0));
         rejected(INVALID_CARD, () -> game.declareFavor(1).resolve(List.of(0, 1), 1));
+        rejected(INVALID_CARD, () -> game.declareFavor(1).resolve(List.of(), -1));
         assertEquals(originalHand, game.getCurrentPlayer().getHand());
         assertEquals(List.of("Nope", "Gift"), game.getPlayers().get(1).getHand());
     }
@@ -111,7 +117,9 @@ class NopeTest {
     @Test
     void canceledFavorDoesNotTransfer() {
         Game game = game(List.of("Favor"), List.of("Nope", "Gift"), "Skip");
-        assertTrue(game.declareFavor(1).resolve(List.of(1)).isCanceled());
+        PendingAction pending = game.declareFavor(1);
+        rejected(INVALID_ACTION, () -> pending.favorChoices(List.of(1)));
+        assertTrue(pending.resolve(List.of(1)).isCanceled());
         assertEquals(List.of(), game.getCurrentPlayer().getHand());
         assertEquals(List.of("Gift"), game.getPlayers().get(1).getHand());
     }
@@ -143,6 +151,7 @@ class NopeTest {
         Game game = game(List.of("Favor", "Nope"), List.of("Nope"), "Skip");
         PendingAction pending = game.declareFavor(1);
         assertTrue(pending.favorChoices(List.of(1, 0)).isEmpty());
+        rejected(INVALID_CARD, () -> pending.resolve(List.of(1, 0), 0));
         assertFalse(pending.resolve(List.of(1, 0)).isCanceled());
         assertTrue(game.getPlayers().stream().allMatch(player -> player.getHand().isEmpty()));
     }
