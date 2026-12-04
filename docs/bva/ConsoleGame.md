@@ -2,6 +2,8 @@
 
 The console uses GameSetup for dealing and Game for all turn and winner decisions. Players enter seat numbers starting at 1. Reinsertion positions start at 0 (the top of the remaining pile).
 
+The executable entry point reads UTF-8 from standard input. Starting in Spanish with two players, an accented name and the last seat selected must reach that player’s first prompt. EOF then exits.
+
 | Input or state | Expected result |
 | --- | --- |
 | Player count 1, 5, or text | Explain the range and ask again |
