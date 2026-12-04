@@ -6,6 +6,7 @@ import java.util.Arrays;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import static domain.GameActionException.Reason.*;
@@ -49,6 +50,8 @@ class NopeTest {
         assertEquals(List.of("Skip"), game.getCurrentPlayer().getHand());
         assertEquals(List.of("Nope"), game.getPlayers().get(1).getHand());
         assertTrue(pending.resolve(List.of(1)).isCanceled());
+        rejected(STALE_ACTION, () -> pending.resolve(List.of()));
+        game.draw();
         rejected(STALE_ACTION, () -> pending.resolve(List.of()));
     }
 
@@ -128,6 +131,7 @@ class NopeTest {
     void favorSelectsFromRemainingCardsAfterTwoResponses() {
         Game game = game(List.of("Favor", "Nope"), List.of("Nope", "Gift", "Second Gift"), "Skip");
         PendingAction pending = game.declareFavor(1);
+        assertEquals(List.of("Nope", "Gift", "Second Gift"), pending.favorChoices(List.of()));
         assertEquals(List.of("Gift", "Second Gift"), pending.favorChoices(List.of(1, 0)));
         assertFalse(pending.resolve(List.of(1, 0), 1).isCanceled());
         assertEquals(List.of("Second Gift"), game.getCurrentPlayer().getHand());
@@ -163,9 +167,36 @@ class NopeTest {
         assertEquals(List.of("Nope"), game.getPlayers().get(1).getHand());
     }
 
+    @ParameterizedTest
+    @CsvSource({"ATTACK,Attack", "SKIP,Skip", "SHUFFLE,Shuffle", "FUTURE,See the Future",
+            "SECOND,Second Chance", "SOUNDCHECK,Soundcheck"})
+    void playingACardThenDrawingCannotReviveAnOldSkip(Action action, String card) {
+        Game game = game(List.of("Skip", card), List.of("Skip"), "Gift");
+        PendingAction oldSkip = game.declareAction(Action.SKIP);
+        game.declareAction(action).resolve(List.of());
+        game.draw();
+
+        Player active = game.getCurrentPlayer();
+        rejected(STALE_ACTION, () -> oldSkip.resolve(List.of()));
+        assertEquals(active.getId(), game.getCurrentPlayer().getId());
+        assertEquals(active.getHand(), game.getCurrentPlayer().getHand());
+    }
+
+    @Test
+    void oldFavorCannotShowTheDonorsHandAfterTwoTransfers() {
+        Game game = game(List.of("Favor", "Tacocat", "Tacocat"), List.of("First", "Second"), "Skip");
+        PendingAction oldFavor = game.declareFavor(1);
+        game.favor(1, 0);
+        game.catPair("Tacocat", 1);
+
+        rejected(STALE_ACTION, () -> oldFavor.favorChoices(List.of()));
+        assertEquals(List.of("First", "Second"), game.getCurrentPlayer().getHand());
+    }
+
     @Test
     void drawKittenAndDefuseNeverOpenAResponseWindow() {
-        Game game = game(List.of("Defuse", "Nope"), List.of("Nope"), "Exploding Kitten");
+        Game game = game(List.of("Defuse", "Nope", "Skip"), List.of("Nope"), "Exploding Kitten");
+        PendingAction oldSkip = game.declareAction(Action.SKIP);
         rejected(INVALID_ACTION, () -> game.declareAction(null));
         for (String card : List.of("Draw", "Exploding Kitten", "Defuse", "Nope")) {
             rejected(INVALID_ACTION, () -> game.declareCatPair(card, 1));
@@ -173,7 +204,8 @@ class NopeTest {
         game.draw();
         assertTrue(game.needsReinsertion());
         game.reinsertKitten(0);
-        assertEquals(List.of("Nope"), game.getPlayers().get(0).getHand());
+        rejected(STALE_ACTION, () -> oldSkip.resolve(List.of()));
+        assertEquals(List.of("Nope", "Skip"), game.getPlayers().get(0).getHand());
         game.draw();
         assertTrue(game.getWinner().isPresent());
         assertEquals(List.of("Nope"), game.getPlayers().get(1).getHand());

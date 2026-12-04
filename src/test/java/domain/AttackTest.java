@@ -177,6 +177,24 @@ class AttackTest {
     }
 
     @Test
+    void attackMustWaitForKittenReinsertion() {
+        List<String> hand = List.of("Defuse", "Attack");
+        Game game = game(hand, List.of(), List.of("Exploding Kitten", "Skip"));
+        game.draw();
+
+        GameActionException error = assertThrows(GameActionException.class, game::attack);
+        assertEquals(GameActionException.Reason.ACTION_BLOCKED, error.getReason());
+        assertEquals(0, game.getCurrentPlayer().getId());
+        assertEquals(hand, game.getCurrentPlayer().getHand());
+        assertEquals(1, game.getTurnsRemaining());
+        assertTrue(game.needsReinsertion());
+
+        game.reinsertKitten(1);
+        assertEquals(List.of("Attack"), game.getPlayers().get(0).getHand());
+        assertEquals(1, game.getCurrentPlayer().getId());
+    }
+
+    @Test
     void cannotAttackAfterGameEnds() {
         Game game = game(
                 List.of("Attack"),
