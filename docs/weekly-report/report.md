@@ -98,6 +98,10 @@ PRs #22 and #23 merged Favor, See the Future, and Shuffle. The Soundcheck featur
 
 ## Week 10 (11/30–12/6)
 
+### Gameplay regression checks, December 4
+
+PRs #41 and #42 merged. Isaiah opened [PR #43](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-9/pull/43) for [issue #33](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-9/issues/33). The merged baseline had 274 passing tests and 20 undetected mutations. The new tests exercise the Attack restriction, stale declarations, private handoffs and the Spanish launcher. On `79dacfc`, 292 tests passed and PIT killed all 433 mutations. The [quality report](../quality-tools.md#gameplay-regressions-december-4-2026) explains the one uncovered defensive path. The [two integration scenarios](../testing/integration-plan.md#canvas-24-player-verification) are ready for Austin’s review in [#29](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-9/issues/29).
+
 ### Canvas setup, December 4
 
 Isaiah selected the 2–4 player Canvas deal for [issue #30](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-9/issues/30). [PR #42](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-9/pull/42) uses the 42-card base plus four Favors, Soundcheck and Second Chance. Spare Defuses enter the pre-deal shuffle. Players start with six cards and the draw pile holds 34, 29 or 24 cards.
