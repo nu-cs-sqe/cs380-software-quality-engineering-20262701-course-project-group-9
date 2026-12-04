@@ -99,7 +99,7 @@ final class ConsoleGame {
             }
             takeAction(game, player, messages.command(command));
         }
-        say("win", game.getWinner().orElseThrow().getName());
+        say(game.wonByCatPair() ? "win.pair" : "win", game.getWinner().orElseThrow().getName());
     }
 
     private void takeAction(Game game, Player player, String command) throws IOException {
