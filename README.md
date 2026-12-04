@@ -26,6 +26,10 @@ Run `./gradlew -q run --console=plain` with JDK 11. At the language menu, press 
 
 Play `soundcheck` to announce how many Exploding Kittens are among the next five cards. If fewer than five remain, count the remaining pile. Everyone hears the count and the player who used the card keeps the turn. The game adds four Favors, one Soundcheck and one Second Chance to the 42-card Canvas deck. Each player receives a Defuse plus five cards. Spare Defuses can appear in those five cards. The `future` and `shuffle` commands are also available when you hold the matching cards.
 
+**How to win.** Be the last player standing or be the first to steal two cards with Cat Pair. Play two identical cat cards with `pair` and choose an opponent. The steals may happen on different turns. A canceled pair or a pair that takes no card earns no credit.
+
+**Cómo ganar.** Gana quien quede en pie al final o quien primero robe dos cartas jugando pares de gatos. Usa `par` con dos cartas de gato iguales y elige a un oponente. Puedes completar los robos en turnos distintos. Un par cancelado o que no consiga una carta no cuenta.
+
 | Action | English | Español |
 | --- | --- | --- |
 | Show your hand | `hand` | `mano` |

@@ -124,6 +124,10 @@ public final class Game {
         return win.getWinner().map(Game::copyPlayer);
     }
 
+    public boolean wonByCatPair() {
+        return win.wonByCatPair();
+    }
+
     public boolean needsReinsertion() {
         return reinsertion;
     }
@@ -448,9 +452,8 @@ public final class Game {
 
         String stolen = target.giveCardAt(cardIndex);
         actor.receive(stolen);
+        win.recordCatPairSteal(actor);
         actionVersion++;
-
-        // Cat Pair does not finish the turn.
         return stolen;
     }
 

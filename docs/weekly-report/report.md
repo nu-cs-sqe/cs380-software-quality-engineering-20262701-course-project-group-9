@@ -113,3 +113,11 @@ All 232 JUnit cases passed. Checkstyle and SpotBugs reported zero findings. PIT 
 ### Setup shuffle tests, December 1
 
 After the English/Spanish PR merged, [PR #39](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-9/pull/39) addressed the two setup shuffle findings in [#33](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-9/issues/33). Removing either shuffle now fails its corresponding test. The clean run passed 234 tests, and PIT killed all 24 mutations in CardDistribution. The [quality report](../quality-tools.md) records the remaining gameplay findings.
+
+### Cat Pair victory, December 4
+
+Austin agreed on December 2 that two successful Cat Pair steals by the same player win the game. Isaiah built [PR #41](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-9/pull/41) on the merged [Nope response flow](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-9/pull/40). The [boundary analysis](../bva/CatPairWin.md) came first in `bd8f75c`. Six of nine new cases failed on the prior game in `bdf92db`. The implementation in `872d862` made them pass. Follow-up tests cover starting a fresh game with the same players, rejecting further moves and leaving the next console command unread.
+
+The clean build and quality checks passed all 276 JUnit cases. Checkstyle and SpotBugs reported zero findings. JaCoCo covered all 19 lines, 12 branches and 11 complexity units in WinCondition. PIT killed all 10 mutations in that class. Across the project, 419 mutations were killed, 16 survived and four lacked coverage. [Issue #33](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-9/issues/33) tracks the remaining quality work.
+
+In separate English and Spanish runs of the normal launcher, Ana stole two cards from Bo using Cattermelon and Rainbow-Ralphing Cat pairs from ordinary shuffled deals. Both games announced her win before a draw. The automated bilingual transcript tests also verify that the private reveal is cleared before the announcement. Austin’s review of [issue #27](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-9/issues/27) is next.
