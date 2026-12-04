@@ -15,6 +15,7 @@
 The general documentation requirements remain in [README](README.md). Implemented means the corresponding assertion exists, not that original development history has been reconstructed. Planned gameplay tests are listed in their plans.
 
 - [Elimination and winner regression coverage](EliminationAndWinner.md)
+- [Two successful Cat Pair steals](CatPairWin.md)
 - [Drawing, Skip and Defuse](Game.md)
 - [Favor transfers and shared-keyboard choices](Favor.md)
 - [Soundcheck counts, turn behavior, and setup](Soundcheck.md)

@@ -76,13 +76,40 @@ class CatPairWinTest {
     }
 
     @Test
-    void invalidPairsAndFavorDoNotCountAndEachGameStartsFresh() {
+    void invalidPairsAndFavorDoNotCount() {
+        Game game = game(List.of(CAT, CAT, "Favor"), List.of("Attack", "Attack"));
+        assertThrows(IllegalArgumentException.class, () -> game.catPair(CAT, 0));
+        game.favor(1, 0);
+        game.catPair(CAT, 1);
+        assertTrue(game.getWinner().isEmpty());
+    }
+
+    @Test
+    void winningBlocksCatPairChoicesAndAReplayOfTheWinningAction() {
+        Game game = game(List.of(CAT, CAT, BEARD, BEARD), List.of("Skip", "Skip"));
+        game.catPair(CAT, 1);
+        Game.PendingAction winningPair = game.declareCatPair(BEARD, 1);
+        winningPair.resolve(List.of());
+        assertEquals(GameActionException.Reason.ACTION_BLOCKED,
+                assertThrows(GameActionException.class, game::availableCatPairs).getReason());
+        assertEquals(GameActionException.Reason.ACTION_BLOCKED,
+                assertThrows(GameActionException.class, game::catPairTargets).getReason());
+        assertEquals(GameActionException.Reason.ACTION_BLOCKED,
+                assertThrows(GameActionException.class, () -> game.catPair(CAT, 1)).getReason());
+        assertEquals(GameActionException.Reason.ACTION_BLOCKED,
+                assertThrows(GameActionException.class, () -> winningPair.resolve(List.of())).getReason());
+    }
+
+    @Test
+    void newGameWithTheSamePlayersStartsWithZeroSteals() {
+        List<Player> players = List.of(new Player(0, "Ana", List.of(CAT, CAT, CAT, CAT)),
+                new Player(1, "Bo", List.of("Skip", "Skip")));
         for (int round = 0; round < 2; round++) {
-            Game game = game(List.of(CAT, CAT, "Favor"), List.of("Attack", "Attack"));
-            assertThrows(IllegalArgumentException.class, () -> game.catPair(CAT, 0));
-            game.favor(1, 0);
+            Game game = new Game(players, List.of(), 0);
             game.catPair(CAT, 1);
             assertTrue(game.getWinner().isEmpty());
+            game.catPair(CAT, 1);
+            assertEquals("Ana", game.getWinner().orElseThrow().getName());
         }
     }
 
