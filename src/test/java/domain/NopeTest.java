@@ -31,6 +31,9 @@ class NopeTest {
         assertEquals(List.of("Attack", "Nope"), game.getCurrentPlayer().getHand());
 
         boolean canceled = count % 2 != 0;
+        assertEquals(canceled, pending.isCanceledBy(responses));
+        assertEquals(List.of("Attack", "Nope"), game.getCurrentPlayer().getHand());
+        assertEquals(List.of("Nope", "Nope"), game.getPlayers().get(1).getHand());
         assertEquals(canceled, pending.resolve(responses).isCanceled());
         assertEquals(canceled ? 10 : 20, game.getCurrentPlayer().getId());
         assertEquals(canceled ? 1 : 2, game.getTurnsRemaining());
