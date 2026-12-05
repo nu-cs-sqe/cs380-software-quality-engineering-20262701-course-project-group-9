@@ -13,67 +13,95 @@ current player's turn active.
 
 ## BVA Step 4: Test Case Design
 
-A null shuffle random source must fail before spending Shuffle or changing the turn.
+- FS15: `shuffle(Random)` with a null random source rejects the action before spending Shuffle or changing the turn or pile. Implemented in [nullShuffleSourcePreservesCardAndPileOrder](../../src/test/java/domain/FutureAndShuffleTest.java#L26).
 
 ### See the Future
 
-- TC1: Empty Draw Pile
+- FS01: Empty Draw Pile
+  - Methods: `seeTheFuture`
+  - Test: [seeFutureWithEmptyDeck](../../src/test/java/domain/FutureAndShuffleTest.java#L35)
   - input: deck = [], hand = ["See the Future"]
   - output: Returned cards = []
 
-- TC2: One Card in Draw Pile
+- FS02: One Card in Draw Pile
+  - Methods: `seeTheFuture`
+  - Test: [seeFutureWithOneCard](../../src/test/java/domain/FutureAndShuffleTest.java#L43)
   - input: deck = ["Skip"], hand = ["See the Future"]
   - output: Returned cards = ["Skip"]
 
-- TC3: Two Cards in Draw Pile
+- FS03: Two Cards in Draw Pile
+  - Methods: `seeTheFuture`
+  - Test: [seeFutureWithTwoCards](../../src/test/java/domain/FutureAndShuffleTest.java#L53)
   - input: deck = ["Skip", "Attack"], hand = ["See the Future"]
   - output: Returned cards = ["Skip", "Attack"]
 
-- TC4: Exactly Three Cards
+- FS04: Exactly Three Cards
+  - Methods: `seeTheFuture`
+  - Test: [seeFutureWithThreeCards](../../src/test/java/domain/FutureAndShuffleTest.java#L66)
   - input: deck = ["Skip", "Attack", "Favor"]
   - output: Returned cards = ["Skip", "Attack", "Favor"]
 
-- TC5: More Than Three Cards
+- FS05: More Than Three Cards
+  - Methods: `seeTheFuture`
+  - Test: [seeFutureWithFourCardsOnlyShowsThree](../../src/test/java/domain/FutureAndShuffleTest.java#L79)
   - input: deck = ["Skip", "Attack", "Favor", "Nope"]
   - output: Returned cards = ["Skip", "Attack", "Favor"]
 
-- TC6: Missing See the Future Card
+- FS06: Missing See the Future Card
+  - Methods: `seeTheFuture`
+  - Test: [seeFutureRequiresCard](../../src/test/java/domain/FutureAndShuffleTest.java#L95)
   - input: hand = ["Skip"]
   - output: IllegalStateException
 
 ### Shuffle
 
-- TC7: Empty Draw Pile
+- FS07: Empty Draw Pile
+  - Methods: `shuffle`
+  - Test: [shuffleWithEmptyDeck](../../src/test/java/domain/FutureAndShuffleTest.java#L122)
   - input: deck = [], hand = ["Shuffle"]
   - output: Empty draw pile
 
-- TC8: One Card
+- FS08: One Card
+  - Methods: `shuffle`
+  - Test: [shuffleWithOneCard](../../src/test/java/domain/FutureAndShuffleTest.java#L131)
   - input: deck = ["Skip"], hand = ["Shuffle"]
   - output: Draw pile contains ["Skip"]
 
-- TC9: Multiple Cards
+- FS09: Multiple Cards
+  - Methods: `shuffle`
+  - Test: [shuffleChangesDrawOrderWithFixedSeed](../../src/test/java/domain/FutureAndShuffleTest.java#L145)
   - input: deck = ["Skip", "Attack", "Favor", "Nope"]
   - output: Same cards and quantities after shuffling
 
-- TC10: Missing Shuffle Card
+- FS10: Missing Shuffle Card
+  - Methods: `shuffle`
+  - Test: [shuffleRequiresCard](../../src/test/java/domain/FutureAndShuffleTest.java#L180)
   - input: hand = ["Skip"]
   - output: IllegalStateException
 
 ## Additional Functional Tests
 
-- TC11: See the Future Does Not End Turn
+- FS11: See the Future Does Not End Turn
+  - Methods: `seeTheFuture`
+  - Test: [seeFutureConsumesCardWithoutEndingTurn](../../src/test/java/domain/FutureAndShuffleTest.java#L108)
   - input: Current player uses See the Future
   - output: Current player remains unchanged
 
-- TC12: Shuffle Does Not End Turn
+- FS12: Shuffle Does Not End Turn
+  - Methods: `shuffle`
+  - Test: [shuffleConsumesCardWithoutEndingTurn](../../src/test/java/domain/FutureAndShuffleTest.java#L193)
   - input: Current player uses Shuffle
   - output: Current player remains unchanged
 
-- TC13: Played Cards Are Consumed
+- FS13: Played Cards Are Consumed
+  - Methods: `seeTheFuture`, `shuffle`
+  - Test: [seeFutureConsumesCardWithoutEndingTurn](../../src/test/java/domain/FutureAndShuffleTest.java#L108), [shuffleConsumesCardWithoutEndingTurn](../../src/test/java/domain/FutureAndShuffleTest.java#L193)
   - input: Hand contains one action card
   - output: Played card is removed from the hand
 
-- TC14: Reinsertion Prevents Card Actions
+- FS14: Reinsertion Prevents Card Actions
+  - Methods: `seeTheFuture`, `shuffle`
+  - Test: [actionsBlockedDuringReinsertion](../../src/test/java/domain/FutureAndShuffleTest.java#L208)
   - input: Player is resolving an Exploding Kitten
   - output: IllegalStateException
 

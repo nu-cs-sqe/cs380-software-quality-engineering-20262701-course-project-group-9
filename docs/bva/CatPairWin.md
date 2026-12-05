@@ -1,14 +1,17 @@
 # Winning with Cat Pair
 
-Isaiah proposed this rule on December 1 and Austin agreed on December 2. The first player to complete two Cat Pair steals wins immediately. Both steals may happen on the same turn or on different turns. The last living player can also win. A successful transfer has one actor, so two players cannot reach the threshold on the same action.
+Isaiah proposed this rule on December 1 and Austin agreed on December 2. Two successful Cat Pair transfers by the same player win the game.
 
-| Game state | Action | Expected result |
-| --- | --- | --- |
-| Two living players, zero steals | One player steals once | The card changes hands and play continues. |
-| Players have one steal each | Either player steals again on a later turn | Only that player wins. The transfer completes, both players are alive, and further actions are rejected. |
-| One player has two pairs | That player steals twice in one turn | The second transfer ends the game without a draw. |
-| One prior steal | A Nope cancels the next pair | Spending the pair earns no win. A later successful steal still wins. |
-| One prior steal | A counter-Nope restores the pair | A card transferred from the target wins the game. An empty target after responses earns no credit. |
-| A new game or a different player | Attempt an invalid transfer or receive a card through Favor | Only completed Cat Pair steals by the same player in this game count. |
-| One prior steal | The other player becomes the sole survivor | The survivor wins. |
-| English or Spanish console | A second steal succeeds | The actor privately sees the stolen card. After the screen clears, everyone sees the winner and the reason. No next turn prompt appears. |
+| ID | Method(s) under test | State or input | Expected result | Implemented in JUnit |
+| --- | --- | --- | --- | --- |
+| CW01 | `catPair`, `getWinner` | Zero prior steals. The target holds two cards. | The first transfer succeeds and play continues. | [samePlayerMayWinOnOneTurnAndNoFurtherActionIsAllowed](../../src/test/java/domain/CatPairWinTest.java#L17) |
+| CW02 | `declareCatPair`, `resolve`, `getWinner` | Two players have one steal each across different turns. | Only the player who completes a second transfer wins. | [separatePlayersKeepTheirOwnStealsAcrossTurns](../../src/test/java/domain/CatPairWinTest.java#L32) |
+| CW03 | `catPair`, `getWinner`, `draw` | A player has two pairs and plays both in one turn. | The second transfer ends the game with both players alive. A subsequent draw is blocked. | [samePlayerMayWinOnOneTurnAndNoFurtherActionIsAllowed](../../src/test/java/domain/CatPairWinTest.java#L17) |
+| CW04 | `declareCatPair`, `resolve`, `getWinner` | One prior steal, then a canceled pair and a successful pair. | Cancellation neither adds nor removes credit. The later transfer wins. | [canceledPairDoesNotAdvanceOrEraseEarlierCredit](../../src/test/java/domain/CatPairWinTest.java#L49) |
+| CW05 | `declareCatPair`, `resolve`, `getWinner` | A pair resolves after a Nope and counter-Nope. A gift remains. | The transferred card earns one steal. A second successful pair wins. | [counterNopeCountsTheActualTransferOnlyOnce](../../src/test/java/domain/CatPairWinTest.java#L61) |
+| CW06 | `declareCatPair`, `resolve`, `getWinner` | One prior steal. The target spends their last card responding. | A restored pair returns no stolen card and earns no win. | [restoredPairAgainstAnEmptyHandEarnsNoSteal](../../src/test/java/domain/CatPairWinTest.java#L70) |
+| CW07 | `catPair`, `favor`, `getWinner` | An invalid self-targeted pair, then a Favor transfer and one legitimate pair. | Only the legitimate pair counts. There is no winner yet. | [invalidPairsAndFavorDoNotCount](../../src/test/java/domain/CatPairWinTest.java#L79) |
+| CW08 | `availableCatPairs`, `catPairTargets`, `catPair`, `resolve` | A winning pair has resolved. Query choices, play again or replay it. | Each attempt raises ACTION_BLOCKED. | [winningBlocksCatPairChoicesAndAReplayOfTheWinningAction](../../src/test/java/domain/CatPairWinTest.java#L88) |
+| CW09 | `Game`, `catPair`, `getWinner` | Start two games from the same player list. | Each game requires two fresh steals to win. | [newGameWithTheSamePlayersStartsWithZeroSteals](../../src/test/java/domain/CatPairWinTest.java#L104) |
+| CW10 | `draw`, `getWinner` | The actor has one steal and draws an undefused kitten. | The other player wins as sole survivor. | [eliminationCanStillAwardTheWinToTheOtherPlayer](../../src/test/java/domain/CatPairWinTest.java#L117) |
+| CW11 | `wonByCatPair`, `ConsoleGame.play` | The second transfer succeeds in either English or Spanish. | The private reveal clears before the winner announcement. The next command stays unread. | [winningPairClearsPrivateRevealThenAnnouncesWinnerAndStops](../../src/test/java/ui/LanguageSelectionTest.java#L133) |

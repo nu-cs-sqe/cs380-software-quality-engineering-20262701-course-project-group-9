@@ -43,61 +43,87 @@ with two additional turns.
 
 ## 4. BVA Step 4: Test Cases
 
-- TC1: No Attack Card
+- AT01: No Attack Card
+  - Methods: `Game.attack`
+  - Test: [missingAttackDoesNotChangeTurn](../../src/test/java/domain/AttackTest.java#L118)
   - input: hand = ["Skip"], remaining turns = 1
   - output: IllegalStateException; hand and turn unchanged.
 
-- TC2: Exactly One Attack Card
+- AT02: Exactly One Attack Card
+  - Methods: `Game.attack`
+  - Test: [attackGivesNextPlayerTwoTurns](../../src/test/java/domain/AttackTest.java#L24)
   - input: hand = ["Attack"], remaining turns = 1
   - output: Attack is consumed; next player owes 2 turns.
 
-- TC3: Two Attack Cards
+- AT03: Two Attack Cards
+  - Methods: `Game.attack`
+  - Test: [playingOneOfTwoAttacksLeavesTheOtherInHand](../../src/test/java/domain/AttackTest.java#L216)
   - input: hand = ["Attack", "Attack"], remaining turns = 1
   - output: Exactly one Attack is consumed.
 
-- TC4: First Required Turn
+- AT04: First Required Turn
+  - Methods: `Game.draw`
+  - Test: [firstDrawKeepsAttackedPlayerActive](../../src/test/java/domain/AttackTest.java#L40)
   - input: remaining turns = 2; player draws one card
   - output: Same player remains active; remaining turns = 1.
 
-- TC5: Last Required Turn
+- AT05: Last Required Turn
+  - Methods: `Game.draw`
+  - Test: [secondDrawCompletesAttack](../../src/test/java/domain/AttackTest.java#L59)
   - input: remaining turns = 1; player draws one card
   - output: Turn advances to the next living player.
 
-- TC6: Skip During Attack
+- AT06: Skip During Attack
+  - Methods: `Game.skip`
+  - Test: [skipConsumesOnlyOneRequiredTurn](../../src/test/java/domain/AttackTest.java#L79)
   - input: remaining turns = 2; hand = ["Skip"]
   - output: Skip is consumed; remaining turns = 1;
             same player remains active.
 
-- TC7: Stacked Attack
+- AT07: Stacked Attack
+  - Methods: `Game.attack`
+  - Test: [attacksCanStack](../../src/test/java/domain/AttackTest.java#L99)
   - input: remaining turns = 2; hand = ["Attack"]
   - output: Attack is consumed; next player owes 4 turns.
 
-- TC8: Player Elimination
+- AT08: Player Elimination
+  - Methods: `Game.draw`
+  - Test: [eliminationCancelsRemainingAttackTurns](../../src/test/java/domain/AttackTest.java#L139)
   - input: remaining turns = 2;
            player draws an Exploding Kitten without Defuse
   - output: Player is eliminated; remaining turn debt is canceled.
 
-- TC9: Defuse During Attack
+- AT09: Defuse During Attack
+  - Methods: `Game.reinsertKitten`
+  - Test: [defuseCompletesOnlyOneAttackTurn](../../src/test/java/domain/AttackTest.java#L159)
   - input: remaining turns = 2;
            player draws an Exploding Kitten with Defuse
   - output: Turn count is unchanged until reinsertion;
             after reinsertion, remaining turns = 1.
 
-- TC10: Game Finished
+- AT10: Game Finished
+  - Methods: `Game.attack`
+  - Test: [cannotAttackAfterGameEnds](../../src/test/java/domain/AttackTest.java#L198)
   - input: Game has a winner; player attempts Attack
   - output: IllegalStateException; no state changes.
 
-- TC11: CLI Integration
+- AT11: CLI Integration
+  - Methods: `ConsoleGame.play`
+  - Test: [attackRequiresTwoTurnsThroughConsole](../../src/test/java/ui/ConsoleGameTest.java#L298)
   - input: Player enters "attack", followed by two draws
   - output: The attacked player completes both required turns
             before control returns to the next player.
 
-- TC12: CLI Invalid Action
+- AT12: CLI Invalid Action
+  - Methods: `ConsoleGame.play`
+  - Test: [missingAttackAllowsPlayerToRetry](../../src/test/java/ui/ConsoleGameTest.java#L323)
   - input: Player without Attack enters "attack"
   - output: Error message is displayed;
             the player can still perform a valid action.
 
-- TC13: While holding Attack and Defuse, draw a kitten and attempt Attack before reinserting it. Expect ACTION_BLOCKED, both cards still in hand, the same active player and turn count, and the pending reinsertion still available. Reinserting normally spends only Defuse.
+- AT13: While holding Attack and Defuse, draw a kitten and attempt Attack before reinserting it. Expect ACTION_BLOCKED, both cards still in hand, the same active player and turn count, and the pending reinsertion still available. Reinserting normally spends only Defuse.
+  - Methods: `Game.attack`
+  - Test: [attackMustWaitForKittenReinsertion](../../src/test/java/domain/AttackTest.java#L180)
 
 ## 5. Testing Strategy
 

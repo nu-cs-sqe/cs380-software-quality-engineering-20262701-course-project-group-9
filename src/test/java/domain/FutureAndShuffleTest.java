@@ -137,6 +137,8 @@ class FutureAndShuffleTest {
         game.shuffle();
 
         assertEquals(1, game.getDrawPileSize());
+        game.draw();
+        assertEquals(List.of("Skip"), game.getPlayers().get(0).getHand());
     }
 
     @Test

@@ -211,4 +211,15 @@ class AttackTest {
                 game::attack
         );
     }
+
+    @Test
+    void playingOneOfTwoAttacksLeavesTheOtherInHand() {
+        Game game = game(List.of("Attack", "Attack"), List.of(), List.of("Skip"));
+
+        game.attack();
+
+        assertEquals(List.of("Attack"), game.getPlayers().get(0).getHand());
+        assertEquals(1, game.getCurrentPlayer().getId());
+        assertEquals(2, game.getTurnsRemaining());
+    }
 }
