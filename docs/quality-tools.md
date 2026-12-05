@@ -50,7 +50,13 @@ PIT killed all 43 mutations in the new Favor methods. Across the project it reco
 
 On merged main at `e2249ec`, 274 tests passed. PIT killed 413 of 433 mutations. Sixteen survived and four were uncovered. On `79dacfc`, the clean build and quality checks passed 292 tests with zero skips. Checkstyle and SpotBugs reported zero findings. PIT killed all 433 mutations, including removal of the Attack check during Defuse reinsertion. None timed out. [PR #43](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-9/pull/43)
 
-JaCoCo covered 741/742 lines, 345/346 branches and 311/312 complexity units. The single missed path is the defensive default in `Game.PendingAction.execute`. The switch handles every value in `Game.Action`. Each public declaration supplies a valid action, and `declareAction(null)` is rejected before the switch. Adding a future enum constant without a handler would make the assertion reachable. The report includes this path in its denominator.
+On `79dacfc`, JaCoCo covered 741/742 lines, 345/346 branches and 311/312 complexity units. The single missed path is the defensive default in `Game.PendingAction.execute`. The switch handles every value in `Game.Action`. Each public declaration supplies a valid action, and `declareAction(null)` is rejected before the switch. Adding a future enum constant without a handler would make the assertion reachable. The report includes this path in its denominator.
+
+## Card effects and coverage
+
+On `7351593`, the Java 11 clean build passed all 292 tests with zero skips. Checkstyle and SpotBugs reported zero findings in production and test code. JaCoCo covered 743/743 lines, 338/338 branches and 318/318 cyclomatic complexity units. PIT killed all 438 mutants. The coverage and mutation configuration stayed the same.
+
+Each `Action` now requires an effect at construction. The game owns the Nope cancellation rule, and the console uses the same query before displaying private information. The dealing constructor separates pool preparation, dealing and final pile assembly while preserving the two shuffles.
 
 ## Setup shuffle regressions (December 1, 2026)
 

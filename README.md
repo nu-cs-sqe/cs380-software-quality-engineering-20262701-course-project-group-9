@@ -14,7 +14,7 @@
 
 ## Exceptions
 ### Code Coverage
-JaCoCo misses one branch and one line in `Game.PendingAction.execute`. Its switch handles all eight `Action` values. The default throws `AssertionError` if a future action is added without a handler. The public declarations cannot reach that arm with the current enum. [Coverage report](docs/quality-tools.md#gameplay-regressions-december-4-2026)
+None. JaCoCo covered all 318 complexity units, 338 branches and 743 lines. [Coverage report](docs/quality-tools.md#card-effects-and-coverage)
 ### Mutation Testing
 N/A
 ### Others
