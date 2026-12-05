@@ -17,8 +17,16 @@
 None. JaCoCo covered all 318 complexity units, 338 branches and 743 lines. [Coverage report](docs/quality-tools.md#card-effects-and-coverage)
 ### Mutation Testing
 N/A
-### Others
-N/A
+### Team scope and card contributions
+
+The team continued with two active members after a teammate withdrew. The portfolio slides describe teams of three or four. The table links the merged implementations behind our proposed three existing cards and one original card per person.
+
+| Teammate | Existing cards | Original card |
+| --- | --- | --- |
+| Isaiah Hashimoto | [Skip and Defuse](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-9/commit/4bdf17a0f9886054a1821ef0179e64af090149e1), [Favor](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-9/pull/22) | [Soundcheck](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-9/pull/25) |
+| Hanwen (Austin) Liu | [See the Future and Shuffle](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-9/pull/23), [Attack](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-9/pull/36) | [Second Chance](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-9/pull/35) |
+
+Austin also implemented [playing a Cat Pair to steal a card](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-9/pull/37). Isaiah implemented the [win after two successful steals](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-9/pull/41). Austin has been asked to confirm the proposed card credits. The team has no recorded course-staff decision on the two-person scope. [Scope discussion](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-9/issues/34)
 
 ## Play locally
 
