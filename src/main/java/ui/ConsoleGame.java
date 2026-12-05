@@ -301,7 +301,7 @@ final class ConsoleGame {
     }
 
     private boolean resolveCancellation(PendingAction pending, List<Integer> responses) {
-        if (responses.size() % 2 == 0) {
+        if (!pending.isCanceledBy(responses)) {
             return false;
         }
         pending.resolve(responses);

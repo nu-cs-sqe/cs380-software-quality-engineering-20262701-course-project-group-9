@@ -6,6 +6,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.Random;
+import java.util.function.Consumer;
 import java.util.stream.Collectors;
 import static domain.GameActionException.Reason.*;
 
@@ -19,22 +20,38 @@ public final class Game {
     private long actionVersion;
     private static final String NOPE = "Nope";
 
+    @FunctionalInterface
+    private interface CardEffect {
+        ActionResult play(PendingAction pending, int favorIndex);
+    }
+
     public enum Action {
-        ATTACK("Attack", NO_ATTACK),
-        SKIP("Skip", NO_SKIP),
-        SHUFFLE("Shuffle", NO_SHUFFLE),
-        FUTURE("See the Future", NO_FUTURE),
-        FAVOR("Favor", NO_FAVOR),
-        SECOND("Second Chance", NO_SECOND),
-        SOUNDCHECK("Soundcheck", NO_SOUNDCHECK),
-        CAT_PAIR(null, NEED_PAIR);
+        ATTACK("Attack", NO_ATTACK, perform(Game::attack)),
+        SKIP("Skip", NO_SKIP, perform(Game::skip)),
+        SHUFFLE("Shuffle", NO_SHUFFLE, perform(Game::shuffle)),
+        FUTURE("See the Future", NO_FUTURE,
+                (pending, index) -> ActionResult.revealed(pending.game().seeTheFuture())),
+        FAVOR("Favor", NO_FAVOR, PendingAction::transfer),
+        SECOND("Second Chance", NO_SECOND, perform(Game::secondChance)),
+        SOUNDCHECK("Soundcheck", NO_SOUNDCHECK,
+                (pending, index) -> ActionResult.countedKittens(pending.game().soundcheck())),
+        CAT_PAIR("Cat Pair", NEED_PAIR, PendingAction::transfer);
 
         private final String card;
         private final GameActionException.Reason missing;
+        private final CardEffect effect;
 
-        Action(String card, GameActionException.Reason missing) {
+        Action(String card, GameActionException.Reason missing, CardEffect effect) {
             this.card = card;
             this.missing = missing;
+            this.effect = effect;
+        }
+
+        private static CardEffect perform(Consumer<Game> move) {
+            return (pending, index) -> {
+                move.accept(pending.game());
+                return ActionResult.completed();
+            };
         }
     }
 
@@ -42,13 +59,33 @@ public final class Game {
         private final boolean canceled;
         private final List<String> futureCards;
         private final int kittenCount;
-        private final String stolenCard;
+        private final Optional<String> stolenCard;
 
-        private ActionResult(boolean canceled, List<String> futureCards, int kittenCount, String stolenCard) {
+        private ActionResult(boolean canceled, List<String> futureCards, int kittenCount, Optional<String> stolenCard) {
             this.canceled = canceled;
             this.futureCards = List.copyOf(futureCards);
             this.kittenCount = kittenCount;
             this.stolenCard = stolenCard;
+        }
+
+        private static ActionResult completed() {
+            return new ActionResult(false, List.of(), 0, Optional.empty());
+        }
+
+        private static ActionResult canceled() {
+            return new ActionResult(true, List.of(), 0, Optional.empty());
+        }
+
+        private static ActionResult revealed(List<String> cards) {
+            return new ActionResult(false, cards, 0, Optional.empty());
+        }
+
+        private static ActionResult countedKittens(int count) {
+            return new ActionResult(false, List.of(), count, Optional.empty());
+        }
+
+        private static ActionResult stole(String card) {
+            return new ActionResult(false, List.of(), 0, Optional.ofNullable(card));
         }
 
         public boolean isCanceled() {
@@ -64,7 +101,7 @@ public final class Game {
         }
 
         public Optional<String> getStolenCard() {
-            return Optional.ofNullable(stolenCard);
+            return stolenCard;
         }
     }
 
@@ -209,7 +246,7 @@ public final class Game {
         /** Returns the donor's choices after the staged Nopes, for the donor's private prompt. */
         public List<String> favorChoices(List<Integer> responses) {
             validateResponses(responses);
-            if (action != Action.FAVOR || isCanceled(responses)) {
+            if (action != Action.FAVOR || isCanceledBy(responses)) {
                 throw new GameActionException(INVALID_ACTION);
             }
             return remainingTargetHand(responses);
@@ -231,7 +268,7 @@ public final class Game {
         public ActionResult resolve(List<Integer> responses, int favorIndex) {
             List<Integer> chain = new ArrayList<>(responses);
             validateResponses(chain);
-            boolean canceled = isCanceled(chain);
+            boolean canceled = isCanceledBy(chain);
             if (!canceled && action == Action.FAVOR) {
                 int choices = remainingTargetHand(chain).size();
                 if (choices == 0 ? favorIndex != -1 : favorIndex < 0 || favorIndex >= choices) {
@@ -243,12 +280,13 @@ public final class Game {
             }
             if (canceled) {
                 spendDeclaredCards();
-                return new ActionResult(true, List.of(), 0, null);
+                return ActionResult.canceled();
             }
-            return execute(favorIndex);
+            return action.effect.play(this, favorIndex);
         }
 
-        private boolean isCanceled(List<Integer> responses) {
+        /** Reports whether the staged Nopes cancel this action, without spending any cards. */
+        public boolean isCanceledBy(List<Integer> responses) {
             return responses.size() % 2 != 0;
         }
 
@@ -259,31 +297,8 @@ public final class Game {
             actionVersion++;
         }
 
-        private ActionResult execute(int favorIndex) {
-            switch (action) {
-                case ATTACK:
-                    attack();
-                    break;
-                case SKIP:
-                    skip();
-                    break;
-                case SHUFFLE:
-                    shuffle();
-                    break;
-                case SECOND:
-                    secondChance();
-                    break;
-                case FUTURE:
-                    return new ActionResult(false, seeTheFuture(), 0, null);
-                case SOUNDCHECK:
-                    return new ActionResult(false, List.of(), soundcheck(), null);
-                case FAVOR:
-                case CAT_PAIR:
-                    return transfer(favorIndex);
-                default:
-                    throw new AssertionError(action);
-            }
-            return new ActionResult(false, List.of(), 0, null);
+        private Game game() {
+            return Game.this;
         }
 
         private ActionResult transfer(int favorIndex) {
@@ -293,9 +308,9 @@ public final class Game {
             } else if (action == Action.FAVOR) {
                 favor(targetSeat, favorIndex);
             } else {
-                return new ActionResult(false, List.of(), 0, catPair(card, targetSeat));
+                return ActionResult.stole(catPair(card, targetSeat));
             }
-            return new ActionResult(false, List.of(), 0, null);
+            return ActionResult.completed();
         }
     }
 

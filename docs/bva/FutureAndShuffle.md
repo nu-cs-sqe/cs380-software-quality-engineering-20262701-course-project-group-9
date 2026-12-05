@@ -13,6 +13,8 @@ current player's turn active.
 
 ## BVA Step 4: Test Case Design
 
+A null shuffle random source must fail before spending Shuffle or changing the turn.
+
 ### See the Future
 
 - TC1: Empty Draw Pile

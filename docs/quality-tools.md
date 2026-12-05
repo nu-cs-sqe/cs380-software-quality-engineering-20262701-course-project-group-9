@@ -46,6 +46,18 @@ Before elimination and playable turns, setup passed 98 tests and both linters. J
 
 PIT killed all 43 mutations in the new Favor methods. Across the project it recorded 189 kills, one timeout in `Game.advance`, and two surviving shuffle removals in `CardDistribution`. A five-player game launched through Gradle also completed a Favor exchange and returned the turn to the player who asked.
 
+## Gameplay regressions (December 4, 2026)
+
+On merged main at `e2249ec`, 274 tests passed. PIT killed 413 of 433 mutations. Sixteen survived and four were uncovered. On `79dacfc`, the clean build and quality checks passed 292 tests with zero skips. Checkstyle and SpotBugs reported zero findings. PIT killed all 433 mutations, including removal of the Attack check during Defuse reinsertion. None timed out. [PR #43](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-9/pull/43)
+
+On `79dacfc`, JaCoCo covered 741/742 lines, 345/346 branches and 311/312 complexity units. The single missed path is the defensive default in `Game.PendingAction.execute`. The switch handles every value in `Game.Action`. Each public declaration supplies a valid action, and `declareAction(null)` is rejected before the switch. Adding a future enum constant without a handler would make the assertion reachable. The report includes this path in its denominator.
+
+## Card effects and coverage
+
+On `7351593`, the Java 11 clean build passed all 292 tests with zero skips. Checkstyle and SpotBugs reported zero findings in production and test code. JaCoCo covered 743/743 lines, 338/338 branches and 318/318 cyclomatic complexity units. PIT killed all 438 mutants. The coverage and mutation configuration stayed the same.
+
+Each `Action` now requires an effect at construction. The game owns the Nope cancellation rule, and the console uses the same query before displaying private information. The dealing constructor separates pool preparation, dealing and final pile assembly while preserving the two shuffles.
+
 ## Setup shuffle regressions (December 1, 2026)
 
 On the main code at `2791d82`, 232 tests passed and PIT reported that removing either setup shuffle survived. The [two seeded tests](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-9/blob/4007bc9/src/test/java/domain/CardDistributionTest.java) observe the leftover ordinary card and the order of the final two-card pile. Removing the pre-deal shuffle failed only `shufflesOrdinaryCardsBeforeDealing`. Removing the final shuffle failed only `shufflesTheAssembledDrawPile`. Restoring both calls passed both tests.
