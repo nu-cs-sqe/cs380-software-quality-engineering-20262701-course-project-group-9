@@ -57,7 +57,7 @@ with two additional turns.
 
 - AT03: Two Attack Cards
   - Methods: `Game.attack`
-  - Test: Planned. A direct assertion for the remaining Attack is required.
+  - Test: [playingOneOfTwoAttacksLeavesTheOtherInHand](../../src/test/java/domain/AttackTest.java#L216)
   - input: hand = ["Attack", "Attack"], remaining turns = 1
   - output: Exactly one Attack is consumed.
 

@@ -162,6 +162,8 @@ Only identical cards from this list form a valid pair.
   - input: Select pair but stop before selecting target
   - output: No cards are consumed or transferred.
 
+- CP18: `catPair(cat, seat, random)` receives a null random source for an otherwise valid pair. Reject the selection before transferring a card. Implemented in [nullRandomIsRejected](../../src/test/java/domain/CatPairTest.java#L245).
+
 ## 6. Testing Strategy
 
 JUnit 5 is used for domain and CLI integration tests.

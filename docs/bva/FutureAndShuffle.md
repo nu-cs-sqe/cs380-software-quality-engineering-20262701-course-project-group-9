@@ -13,7 +13,7 @@ current player's turn active.
 
 ## BVA Step 4: Test Case Design
 
-A null shuffle random source must fail before spending Shuffle or changing the turn.
+- FS15: `shuffle(Random)` with a null random source rejects the action before spending Shuffle or changing the turn or pile. Implemented in [nullShuffleSourcePreservesCardAndPileOrder](../../src/test/java/domain/FutureAndShuffleTest.java#L26).
 
 ### See the Future
 
@@ -69,13 +69,13 @@ A null shuffle random source must fail before spending Shuffle or changing the t
 
 - FS09: Multiple Cards
   - Methods: `shuffle`
-  - Test: [shuffleChangesDrawOrderWithFixedSeed](../../src/test/java/domain/FutureAndShuffleTest.java#L143)
+  - Test: [shuffleChangesDrawOrderWithFixedSeed](../../src/test/java/domain/FutureAndShuffleTest.java#L145)
   - input: deck = ["Skip", "Attack", "Favor", "Nope"]
   - output: Same cards and quantities after shuffling
 
 - FS10: Missing Shuffle Card
   - Methods: `shuffle`
-  - Test: [shuffleRequiresCard](../../src/test/java/domain/FutureAndShuffleTest.java#L178)
+  - Test: [shuffleRequiresCard](../../src/test/java/domain/FutureAndShuffleTest.java#L180)
   - input: hand = ["Skip"]
   - output: IllegalStateException
 
@@ -89,19 +89,19 @@ A null shuffle random source must fail before spending Shuffle or changing the t
 
 - FS12: Shuffle Does Not End Turn
   - Methods: `shuffle`
-  - Test: [shuffleConsumesCardWithoutEndingTurn](../../src/test/java/domain/FutureAndShuffleTest.java#L191)
+  - Test: [shuffleConsumesCardWithoutEndingTurn](../../src/test/java/domain/FutureAndShuffleTest.java#L193)
   - input: Current player uses Shuffle
   - output: Current player remains unchanged
 
 - FS13: Played Cards Are Consumed
   - Methods: `seeTheFuture`, `shuffle`
-  - Test: [seeFutureConsumesCardWithoutEndingTurn](../../src/test/java/domain/FutureAndShuffleTest.java#L108), [shuffleConsumesCardWithoutEndingTurn](../../src/test/java/domain/FutureAndShuffleTest.java#L191)
+  - Test: [seeFutureConsumesCardWithoutEndingTurn](../../src/test/java/domain/FutureAndShuffleTest.java#L108), [shuffleConsumesCardWithoutEndingTurn](../../src/test/java/domain/FutureAndShuffleTest.java#L193)
   - input: Hand contains one action card
   - output: Played card is removed from the hand
 
 - FS14: Reinsertion Prevents Card Actions
   - Methods: `seeTheFuture`, `shuffle`
-  - Test: [actionsBlockedDuringReinsertion](../../src/test/java/domain/FutureAndShuffleTest.java#L206)
+  - Test: [actionsBlockedDuringReinsertion](../../src/test/java/domain/FutureAndShuffleTest.java#L208)
   - input: Player is resolving an Exploding Kitten
   - output: IllegalStateException
 

@@ -1,6 +1,6 @@
 # Elimination and winner detection
 
-These are regression tests added after the implementation in PRs #18 and #19. They do not establish test-first history for those PRs.
+These cases begin with no Cat Pair winner. The [Cat Pair victory analysis](CatPairWin.md) covers the independent steal threshold. These are regression tests added after the implementation in PRs #18 and #19. They do not establish test-first history for those PRs.
 
 | ID | Method(s) | Input/state | Expected result | Implemented in JUnit |
 | --- | --- | --- | --- | --- |
