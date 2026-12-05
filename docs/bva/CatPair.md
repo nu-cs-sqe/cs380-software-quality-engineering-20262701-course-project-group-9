@@ -58,73 +58,107 @@ Only identical cards from this list form a valid pair.
 
 ## 5. BVA Step 4: Test Cases
 
-- TC1: Zero Matching Cards
+- CP01: Zero Matching Cards
+  - Methods: `availableCatPairs`, `catPair`
+  - Test: [noCatCardsIsRejected](../../src/test/java/domain/CatPairTest.java#L72)
   - input: hand = ["Skip"], cat = "Tacocat"
   - output: Reject; hand remains unchanged.
 
-- TC2: One Matching Card
+- CP02: One Matching Card
+  - Methods: `catPair`
+  - Test: [oneCatCardIsRejected](../../src/test/java/domain/CatPairTest.java#L92)
   - input: hand = ["Tacocat"]
   - output: Reject; card is not consumed.
 
-- TC3: Two Matching Cards
+- CP03: Two Matching Cards
+  - Methods: `availableCatPairs`, `catPair`
+  - Test: [allFiveCatTypesCanFormPairs](../../src/test/java/domain/CatPairTest.java#L44)
   - input: hand = ["Tacocat", "Tacocat"]
   - output: Consume both cards and steal one card.
 
-- TC4: Three Matching Cards
+- CP04: Three Matching Cards
+  - Methods: `catPair`
+  - Test: [threeCopiesConsumeExactlyTwo](../../src/test/java/domain/CatPairTest.java#L125)
   - input: hand = ["Tacocat", "Tacocat", "Tacocat"]
   - output: Consume exactly two copies.
 
-- TC5: Different Cat Cards
+- CP05: Different Cat Cards
+  - Methods: `availableCatPairs`, `catPair`
+  - Test: [differentCatsCannotFormPair](../../src/test/java/domain/CatPairTest.java#L110)
   - input: hand = ["Tacocat", "Cattermelon"]
   - output: Reject; the two cards do not form a pair.
 
-- TC6: Empty Target Hand
+- CP06: Empty Target Hand
+  - Methods: `catPair`
+  - Test: [emptyTargetHandIsRejected](../../src/test/java/domain/CatPairTest.java#L168)
   - input: target hand = []
   - output: Reject without consuming the pair.
 
-- TC7: One Card in Target Hand
+- CP07: One Card in Target Hand
+  - Methods: `catPair`
+  - Test: [allFiveCatTypesCanFormPairs](../../src/test/java/domain/CatPairTest.java#L44)
   - input: target hand = ["Attack"]
   - output: Steal "Attack".
 
-- TC8: Multiple Cards in Target Hand
+- CP08: Multiple Cards in Target Hand
+  - Methods: `catPair`
+  - Test: [randomSelectionUsesChosenIndex](../../src/test/java/domain/CatPairTest.java#L144)
   - input: target hand = ["Attack", "Skip", "Favor"]
   - output: Steal one randomly selected card.
 
-- TC9: Invalid Target Seat
+- CP09: Invalid Target Seat
+  - Methods: `catPair`
+  - Test: [invalidTargetSeatsAreRejected](../../src/test/java/domain/CatPairTest.java#L209), [selfTargetIsRejected](../../src/test/java/domain/CatPairTest.java#L188)
   - input: seat = -1, own seat, or out-of-range seat
   - output: Reject; player hands remain unchanged.
 
-- TC10: Invalid Card Type
+- CP10: Invalid Card Type
+  - Methods: `catPair`
+  - Test: [invalidCardTypeIsRejected](../../src/test/java/domain/CatPairTest.java#L227)
   - input: type = "Skip"
   - output: Reject; non-cat cards cannot form a pair.
 
-- TC11: Turn Preservation
+- CP11: Turn Preservation
+  - Methods: `catPair`
+  - Test: [pairDoesNotEndCurrentTurn](../../src/test/java/domain/CatPairTest.java#L263)
   - input: Valid Cat Pair action
   - output: Current player and remaining turns unchanged.
 
-- TC12: Pending Kitten Reinsertion
+- CP12: Pending Kitten Reinsertion
+  - Methods: `catPair`
+  - Test: [cannotPlayDuringKittenReinsertion](../../src/test/java/domain/CatPairTest.java#L293)
   - input: Cat Pair attempted during reinsertion
   - output: Reject without consuming cards.
 
-- TC13: Finished Game
+- CP13: Finished Game
+  - Methods: `catPair`
+  - Test: [cannotPlayAfterGameEnds](../../src/test/java/domain/CatPairTest.java#L334)
   - input: Cat Pair attempted after winner determined
   - output: Reject without changing the game state.
 
-- TC14: CLI Integration
+- CP14: CLI Integration
+  - Methods: `ConsoleGame.play`
+  - Test: [catPairStealsCardThroughConsole](../../src/test/java/ui/ConsoleGameTest.java#L341)
   - input: "pair", valid pair choice, valid target
   - output: Transfer one random card;
             current turn remains available.
 
-- TC15: CLI Missing Pair
+- CP15: CLI Missing Pair
+  - Methods: `ConsoleGame.play`
+  - Test: [missingCatPairAllowsNormalDraw](../../src/test/java/ui/ConsoleGameTest.java#L387)
   - input: "pair" with only one cat card
   - output: Error message;
             player can perform another action.
 
-- TC16: Attack Interaction
+- CP16: Attack Interaction
+  - Methods: `catPair`
+  - Test: [pairPreservesAttackTurnDebt](../../src/test/java/domain/CatPairTest.java#L359)
   - input: Player owes two turns and uses Cat Pair
   - output: Two required turns remain.
 
-- TC17: Interrupted CLI Selection
+- CP17: Interrupted CLI Selection
+  - Methods: `ConsoleGame.play`
+  - Test: [interruptedPairSelectionPreservesHands](../../src/test/java/ui/ConsoleGameTest.java#L430)
   - input: Select pair but stop before selecting target
   - output: No cards are consumed or transferred.
 
