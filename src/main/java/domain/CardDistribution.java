@@ -20,8 +20,15 @@ public final class CardDistribution {
 
     CardDistribution(int playerCount, List<String> deck, Random random) {
         new PlayerSetup(playerCount);
-        List<String> pool = new DeckSetup(deck).getCards();
         int kittensNeeded = playerCount - 1;
+        List<String> pool = prepareDealPool(deck, playerCount, kittensNeeded);
+        Collections.shuffle(pool, random);
+        hands = dealHands(playerCount, pool);
+        drawPile = buildDrawPile(pool, kittensNeeded, random);
+    }
+
+    private List<String> prepareDealPool(List<String> deck, int playerCount, int kittensNeeded) {
+        List<String> pool = new DeckSetup(deck).getCards();
         if (Collections.frequency(pool, EXPLODING_KITTEN_CARD) < kittensNeeded) {
             throw new IllegalArgumentException("Too few Exploding Kittens for the initial deal");
         }
@@ -34,11 +41,13 @@ public final class CardDistribution {
         if (pool.size() < playerCount * RANDOM_CARDS_PER_PLAYER) {
             throw new IllegalArgumentException("Too few cards for the initial deal");
         }
-        Collections.shuffle(pool, random);
-        hands = dealHands(playerCount, pool);
-        drawPile = pool;
-        drawPile.addAll(Collections.nCopies(kittensNeeded, EXPLODING_KITTEN_CARD));
-        Collections.shuffle(drawPile, random);
+        return pool;
+    }
+
+    private List<String> buildDrawPile(List<String> remainingCards, int kittensNeeded, Random random) {
+        remainingCards.addAll(Collections.nCopies(kittensNeeded, EXPLODING_KITTEN_CARD));
+        Collections.shuffle(remainingCards, random);
+        return remainingCards;
     }
 
     private List<List<String>> dealHands(int playerCount, List<String> pool) {
