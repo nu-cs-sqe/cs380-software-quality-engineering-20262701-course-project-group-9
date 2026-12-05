@@ -23,6 +23,15 @@ class FutureAndShuffleTest {
     }
 
     @Test
+    void nullShuffleSourcePreservesCardAndPileOrder() {
+        Game game = game(List.of("Shuffle", "See the Future"), List.of("First", "Second"));
+        assertThrows(IllegalArgumentException.class, () -> game.shuffle(null));
+        assertEquals(0, game.getCurrentPlayer().getId());
+        assertEquals(List.of("Shuffle", "See the Future"), game.getCurrentPlayer().getHand());
+        assertEquals(List.of("First", "Second"), game.seeTheFuture());
+    }
+
+    @Test
     void seeFutureWithEmptyDeck() {
         Game game = game(List.of("See the Future"), List.of());
 

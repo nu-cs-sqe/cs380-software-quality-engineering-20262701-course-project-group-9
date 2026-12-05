@@ -97,6 +97,8 @@ with two additional turns.
   - output: Error message is displayed;
             the player can still perform a valid action.
 
+- TC13: While holding Attack and Defuse, draw a kitten and attempt Attack before reinserting it. Expect ACTION_BLOCKED, both cards still in hand, the same active player and turn count, and the pending reinsertion still available. Reinserting normally spends only Defuse.
+
 ## 5. Testing Strategy
 
 JUnit 5 tests verify the Attack turn-management behavior.

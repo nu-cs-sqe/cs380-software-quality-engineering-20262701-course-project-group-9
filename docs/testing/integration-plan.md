@@ -35,5 +35,9 @@ For future randomized gameplay, inject a controlled shuffle/random source at the
 
 The four named methods ran as eight JUnit cases on the implementation from `aae5422`. All eight passed with zero skips. [Issue #29](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-9/issues/29) tracks teammate review and the CI evidence.
 
+## Canvas 2–4 player verification
+
+After PRs #41 and #42 merged, five named methods ran as eight passing cases with zero skips on `338a1d5`. The three `initializesRealComponentsTogether` cases covered two, three and four players. The console tests `startsTwoPlayerGameAfterBadCountsAndSeats` and `startsAtTheLastOfFourSeats` reached the first and last seats. Two reinsertion cases covered positions 0 and 1 of a one-card pile. The elimination case announced the surviving winner and stopped reading commands. [Merged-main CI](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-9/actions/runs/47445805492) · [Teammate review in #29](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-9/issues/29)
+
 ## Review and completion
 Before implementation: agree interfaces, document BVA, open draft PR, commit/run failing tests, implement minimal behavior, then run the suite. Each integration bug should yield a reproducing test and linked fix. Mark a feature done after its tests pass and a teammate reviews it. Agree on owners for any remaining scenarios in [#29](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-9/issues/29). For an A, the grading rubric requires completed integration testing on at least two main features (page 3).

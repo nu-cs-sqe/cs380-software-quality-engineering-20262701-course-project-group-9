@@ -23,6 +23,15 @@
 | N09 | EOF or input error before resolution, including before the donor completes Favor | Abandon the uncommitted declaration and staged responses. Preserve hands and turn state. | `ConsoleGameTest.endOfInputAbandonsTheUnresolvedChain`, `inputExceptionAbandonsTheUnresolvedChain`, `favorStopsOnEofAtThePrivateChoiceEvenAfterTwoNopes` |
 | N10 | English prompts and retry, Spanish counter-response, four seats with an eliminated player | Localize prompts, card names, errors, and commands. Rotate through living seats in seat order. | `ConsoleGameTest.nopeWindowRejectsInvalidResponsesAndCancelsWithoutShowingFutureCards`, `actorCanCounterNopeInSpanish`, `fourSeatWindowSkipsEliminatedSeatsAndReachesLastSeat` |
 
+## Regression cases for issue #33
+
+- An old declaration stays stale after two intervening moves, including card play followed by a draw, drawing and reinserting a kitten, two transfers, and cancellation followed by a draw. Checking private Favor choices also validates the declaration. A donor may keep an unspent Nope as a selectable card.
+- If a target spends their final card on a Nope and the actor counters it, the CLI reports the empty target for Favor and Cat Pair. Neither effect transfers a card. Favor returns the keyboard to the actor.
+- A public response window clears the private display before announcing the action. An odd Nope chain ends resolution immediately. If input ends at the private handoff for See the Future, the card stays in hand and the pile stays hidden.
+
+- Reject untargeted Favor and Cat Pair declarations, a null cat type, donor queries for canceled or unrelated actions, and invalid gift indices for empty or nonempty donor hands. An eliminated seat holding cards is still ineligible as a target.
+- EOF before selecting a pair, target, or response preserves the hands. EOF after a successful steal hides the private identity while retaining the committed transfer. A canceled pair spends the two cats without transferring a card.
+
 ## Resolution
 
 The CLI declares the original card and prompts every living seat without listing Nope ownership. It stages valid responses until the window closes. Favor's private card choice comes after the response window if the action survives. The donor sees the hand projected after spending the staged Nopes.
