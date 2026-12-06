@@ -24,6 +24,12 @@ These are build/configuration changes, not new game behavior. Existing unit
 tests remain the regression suite. Future behavior changes must follow the
 course's BVA, draft PR, red/green commits, and teammate-review workflow.
 
+## Final BVA review (December 5, 2026)
+
+The [class and feature index](bva/index.md) links the boundary analyses. Checking the cases against their assertions revealed two gaps. [Attack with two copies](bva/Attack.md) now checks that one copy remains after play. [Shuffle with one card](bva/FutureAndShuffle.md) draws that card after shuffling and checks its identity.
+
+On [PR #45](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-9/pull/45), `./gradlew clean build qualityCheck --continue` passed with JDK 11. All 293 JUnit cases passed, with zero skips, failures or errors. Checkstyle and SpotBugs reported zero findings in main and test code. JaCoCo covered all 743 lines, 338 branches and 318 complexity units. PIT killed all 438 generated mutants.
+
 ## Verified baseline (November 16, 2026)
 
 The full clean build and qualityCheck passed from IntelliJ: 40 tests, zero Checkstyle or SpotBugs findings, 100% JaCoCo line and branch coverage, and 38/40 PIT mutants killed (95%). The two surviving mutants remove Collections.shuffle calls in CardDistribution; the tests verify distribution constraints but do not establish randomness. No mutants are excluded to hide this gap.

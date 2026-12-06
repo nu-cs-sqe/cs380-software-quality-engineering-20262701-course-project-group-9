@@ -62,33 +62,47 @@ The important boundary is between holding no card and at least one card.
 
 ### Draw Pile Boundaries
 
-- TC1: Empty Draw Pile
+- S201: Empty Draw Pile
+  - Methods: `Game.secondChance`
+  - Test: [emptyDeckDoesNotConsumeCard](../../src/test/java/domain/SecondChanceTest.java#L22)
   - input: hand = ["Second Chance"], deck = []
   - output: IllegalStateException; Second Chance remains in hand.
 
-- TC2: One Card in Draw Pile
+- S202: One Card in Draw Pile
+  - Methods: `Game.secondChance`
+  - Test: [singleCardPreservesDeck](../../src/test/java/domain/SecondChanceTest.java#L40)
   - input: hand = ["Second Chance"], deck = ["Skip"]
   - output: deck = ["Skip"]; Second Chance is consumed; turn unchanged.
 
-- TC3: Two Cards in Draw Pile
+- S203: Two Cards in Draw Pile
+  - Methods: `Game.secondChance`
+  - Test: [twoCardsAreRotated](../../src/test/java/domain/SecondChanceTest.java#L60)
   - input: hand = ["Second Chance"], deck = ["Attack", "Skip"]
   - output: deck = ["Skip", "Attack"]; turn unchanged.
 
-- TC4: Three Cards in Draw Pile
+- S204: Three Cards in Draw Pile
+  - Methods: `Game.secondChance`
+  - Test: [multipleCardsPreserveOrderAfterRotation](../../src/test/java/domain/SecondChanceTest.java#L82)
   - input: hand = ["Second Chance"], deck = ["Attack", "Skip", "Favor"]
   - output: deck = ["Skip", "Favor", "Attack"]; turn unchanged.
 
 ### Hand Boundaries
 
-- TC5: No Second Chance Card
+- S205: No Second Chance Card
+  - Methods: `Game.secondChance`
+  - Test: [missingCardIsRejected](../../src/test/java/domain/SecondChanceTest.java#L108)
   - input: hand = ["Skip"], deck = ["Attack"]
   - output: IllegalStateException; hand and deck remain unchanged.
 
-- TC6: Exactly One Second Chance Card
+- S206: Exactly One Second Chance Card
+  - Methods: `Game.secondChance`
+  - Test: [singleCardPreservesDeck](../../src/test/java/domain/SecondChanceTest.java#L40)
   - input: hand = ["Second Chance"], deck = ["Attack", "Skip"]
   - output: Second Chance is consumed; deck = ["Skip", "Attack"].
 
-- TC7: Two Second Chance Cards
+- S207: Two Second Chance Cards
+  - Methods: `Game.secondChance`
+  - Test: [consumesExactlyOneCopy](../../src/test/java/domain/SecondChanceTest.java#L127)
   - input: hand = ["Second Chance", "Second Chance"],
            deck = ["Attack", "Skip"]
   - output: Exactly one Second Chance remains in hand;
@@ -96,44 +110,60 @@ The important boundary is between holding no card and at least one card.
 
 ### Game State Boundaries
 
-- TC8: Kitten Reinsertion Pending
+- S208: Kitten Reinsertion Pending
+  - Methods: `Game.secondChance`
+  - Test: [cannotPlayDuringKittenReinsertion](../../src/test/java/domain/SecondChanceTest.java#L145)
   - input: hand = ["Second Chance", "Defuse"],
            deck initially = ["Exploding Kitten", "Skip"];
            player draws Exploding Kitten.
   - output: Second Chance is rejected with IllegalStateException;
             the card remains in hand.
 
-- TC9: Game Already Finished
+- S209: Game Already Finished
+  - Methods: `Game.secondChance`
+  - Test: [cannotPlayAfterGameEnds](../../src/test/java/domain/SecondChanceTest.java#L167)
   - input: A game where one player has been eliminated and
            a winner has been determined.
   - output: IllegalStateException when attempting Second Chance.
 
 ### Integration and Invariant Tests
 
-- TC10: Turn Preservation
+- S210: Turn Preservation
+  - Methods: `Game.secondChance`
+  - Test: [multipleCardsPreserveOrderAfterRotation](../../src/test/java/domain/SecondChanceTest.java#L82)
   - input: Current player uses Second Chance with a nonempty deck.
   - output: The same player remains the current player.
 
-- TC11: Draw Pile Size Preservation
+- S211: Draw Pile Size Preservation
+  - Methods: `Game.secondChance`
+  - Test: [multipleCardsPreserveOrderAfterRotation](../../src/test/java/domain/SecondChanceTest.java#L82)
   - input: deck = ["Attack", "Skip", "Favor"].
   - output: Draw pile size remains 3 after Second Chance.
 
-- TC12: Card Order Verification
+- S212: Card Order Verification
+  - Methods: `Game.secondChance`
+  - Test: [multipleCardsPreserveOrderAfterRotation](../../src/test/java/domain/SecondChanceTest.java#L82)
   - input: deck = ["Attack", "Skip", "Favor"];
            player uses Second Chance and players draw in order.
   - output: Draw order is ["Skip", "Favor", "Attack"].
 
-- TC13: CLI Command Execution
+- S213: CLI Command Execution
+  - Methods: `ConsoleGame.play`
+  - Test: [secondChanceWorksThroughConsole](../../src/test/java/ui/ConsoleGameTest.java#L246)
   - input: Player has Second Chance and enters "second".
   - output: "played Second Chance" is displayed;
             the player may continue the same turn.
 
-- TC14: CLI Invalid Action
+- S214: CLI Invalid Action
+  - Methods: `ConsoleGame.play`
+  - Test: [missingSecondChanceAllowsRetry](../../src/test/java/ui/ConsoleGameTest.java#L272)
   - input: Player does not have Second Chance and enters "second".
   - output: "No Second Chance card" is displayed;
             no card is consumed and the turn remains available.
 
-- TC15: Project Deck Integration
+- S215: Project Deck Integration
+  - Methods: `GameSetup`
+  - Test: [projectDeckContainsOneSecondChance](../../src/test/java/domain/SecondChanceTest.java#L190)
   - input: Initialize a normal game using GameSetup.
   - output: Exactly one Second Chance card exists across
             all initial player hands and the remaining draw pile.
