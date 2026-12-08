@@ -45,7 +45,7 @@ class ConsoleGameTest {
     String clear = "\033[2J\033[H";
 
     assertTrue(text.contains(
-        "Future cards: [Attack, Shuffle, Favor]"
+        "Future cards: [Attack, Shuffle]"
     ));
 
     assertTrue(text.contains(
