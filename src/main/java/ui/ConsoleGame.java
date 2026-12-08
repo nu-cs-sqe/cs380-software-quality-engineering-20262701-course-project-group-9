@@ -85,7 +85,7 @@ final class ConsoleGame {
     void play(Game game) throws IOException {
         while (game.getWinner().isEmpty()) {
             if (game.needsReinsertion()) {
-                Integer position = readNumber("reinsert", 0, game.getDrawPileSize());
+                Integer position = readPrivatePosition(game.getDrawPileSize());
                 if (position == null) {
                     return;
                 }
@@ -93,22 +93,47 @@ final class ConsoleGame {
                 continue;
             }
             Player player = game.getCurrentPlayer();
-            say("turn", player.getName(), messages.menu(), game.getTurnsRemaining());
-            String command = input.readLine();
+            String command = readTurnAction(game, player);
             if (command == null) {
                 return;
             }
-            takeAction(game, player, messages.command(command));
+            takeAction(game, player, command);
         }
         say(game.wonByCatPair() ? "win.pair" : "win", game.getWinner().orElseThrow().getName());
+    }
+
+    private String readTurnAction(Game game, Player player) throws IOException {
+        String command = readCommand(game, player);
+        while ("hand".equals(command)) {
+            openPrivateScreen();
+            try {
+                say("hand", messages.cards(player.getHand()));
+                command = readCommand(game, player);
+            } finally {
+                restorePublicScreen();
+            }
+        }
+        return command;
+    }
+
+    private String readCommand(Game game, Player player) throws IOException {
+        say("turn", player.getName(), messages.menu(), game.getTurnsRemaining());
+        String line = input.readLine();
+        return line == null ? null : messages.command(line);
+    }
+
+    private Integer readPrivatePosition(int pileSize) throws IOException {
+        openPrivateScreen();
+        try {
+            return readNumber("reinsert", 0, pileSize);
+        } finally {
+            restorePublicScreen();
+        }
     }
 
     private void takeAction(Game game, Player player, String command) throws IOException {
         try {
             switch (command) {
-                case "hand":
-                    say("hand", messages.cards(player.getHand()));
-                    break;
                 case "skip":
                 case "future":
                 case "shuffle":
@@ -341,6 +366,15 @@ final class ConsoleGame {
 
     private void clearScreen() {
         output.print("\033[2J\033[H");
+    }
+
+    private void openPrivateScreen() {
+        output.print("\033[?1049h");
+    }
+
+    private void restorePublicScreen() {
+        clearScreen();
+        output.print("\033[?1049l");
     }
 
     private void showDrawResult(Game game, Player player) {

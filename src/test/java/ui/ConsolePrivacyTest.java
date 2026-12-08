@@ -26,7 +26,7 @@ class ConsolePrivacyTest {
     }
 
     private static BufferedReader echoingKeyboard(String script, boolean failAtEnd, PrintStream terminal) {
-        return new BufferedReader(new StringReader(script)) {
+        return new ScriptedReader(new StringReader(script)) {
             @Override
             public String readLine() throws IOException {
                 String line = super.readLine();

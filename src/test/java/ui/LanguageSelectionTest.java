@@ -24,7 +24,7 @@ class LanguageSelectionTest {
     private final ByteArrayOutputStream bytes = new ByteArrayOutputStream();
 
     private ConsoleGame console(String script) {
-        return new ConsoleGame(new BufferedReader(new StringReader(script)),
+        return new ConsoleGame(new ScriptedReader(new StringReader(script)),
                 new PrintStream(bytes, true, StandardCharsets.UTF_8));
     }
 
@@ -134,7 +134,7 @@ class LanguageSelectionTest {
         boolean spanish = language.equals("es");
         String pair = (spanish ? "par" : "pair") + "\n1\n1\n\n\n\n\n";
         String nextCommand = spanish ? "robar" : "draw";
-        BufferedReader input = new BufferedReader(new StringReader(language + "\n" + pair + pair + nextCommand + "\n"));
+        BufferedReader input = new ScriptedReader(new StringReader(language + "\n" + pair + pair + nextCommand + "\n"));
         ConsoleGame ui = new ConsoleGame(input, new PrintStream(bytes, true, StandardCharsets.UTF_8));
         Game game = new Game(List.of(new Player(0, "Ana", List.of("Tacocat", "Tacocat", "Beard Cat", "Beard Cat")),
                 new Player(1, "Bo", List.of("Attack", "Attack"))), List.of("Skip"), 0);

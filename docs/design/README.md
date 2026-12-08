@@ -1,6 +1,6 @@
 # System design
 
-Setup is split into small Java classes for validation, deck creation, dealing, and turn order. We have not built the interface yet.
+Setup uses separate Java classes for player validation, deck creation, dealing and turn order.
 
 | Class | Responsibility | Collaborators |
 | --- | --- | --- |
@@ -14,9 +14,10 @@ Setup is split into small Java classes for validation, deck creation, dealing, a
 | TurnInitialization | Validate starting index and construct cyclic order | PlayerSetup |
 | GameSetup | Coordinate setup and align dealt hands with players | PlayerInitializer, StandardDeck, DeckSetup, CardDistribution, TurnInitialization |
 
-Getters return copies so callers cannot change the stored lists. Player is currently immutable and always alive; elimination still needs to be added and tested. Card types use string IDs, which should stay the same when we translate displayed names.
+A player's ID and name stay fixed. Drawing, spending or stealing a card changes the hand, and drawing an undefused kitten eliminates the player. The domain uses stable card IDs. The console translates those IDs for display.
 
 ## Command-line interface
-Isaiah reported the command-line choice on November 24. Use console prompts and output for the interface. The view should display the game, the controller should handle input, and domain classes should apply the rules. The turn engine will need to track the current player, draw/discard piles, pending actions, and whether the game is over. Agree on its public methods before splitting up the work.
+
+`Main` starts `ConsoleGame`, which reads input and displays prompts in the selected language. `Game` handles draws, turns, card effects and player elimination. `WinCondition` checks for a sole survivor or a second successful Cat Pair steal.
 
 Detailed designs: [setup](game-setup.md), [turn initialization](turn-initialization.md), [deck](standard-deck.md), [i18n](i18n-plan.md).

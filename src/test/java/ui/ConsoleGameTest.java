@@ -21,7 +21,7 @@ class ConsoleGameTest {
     private BufferedReader input;
 
     private ConsoleGame console(String script) {
-        input = new BufferedReader(new StringReader(script));
+        input = new ScriptedReader(new StringReader(script));
         return new ConsoleGame(input, new PrintStream(output, true, StandardCharsets.UTF_8));
     }
 
