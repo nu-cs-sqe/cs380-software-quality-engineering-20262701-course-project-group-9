@@ -113,7 +113,7 @@ class NopeTest {
         assertTrue(result.getFutureCards().isEmpty());
         assertEquals(0, result.getKittenCount());
         assertEquals(4, game.getDrawPileSize());
-        assertEquals(List.of("First", "Exploding Kitten", "Third"), game.seeTheFuture());
+        assertEquals(List.of("First", "Exploding Kitten"), game.seeTheFuture());
         assertEquals(10, game.getCurrentPlayer().getId());
     }
 

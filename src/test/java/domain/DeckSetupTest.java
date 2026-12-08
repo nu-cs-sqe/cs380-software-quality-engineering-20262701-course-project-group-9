@@ -29,7 +29,7 @@ public class DeckSetupTest {
         DeckSetup deck = new DeckSetup(
             Arrays.asList("Skip")
         );
-        assertEquals(1, deck.getCards().size());
+        assertEquals(List.of("Skip"), deck.getCards());
     }
 
     @Test
@@ -37,7 +37,7 @@ public class DeckSetupTest {
         DeckSetup deck = new DeckSetup(
             Arrays.asList("Skip", "Attack")
         );
-        assertEquals(2, deck.getCards().size());
+        assertEquals(List.of("Skip", "Attack"), deck.getCards());
     }
 
     @Test

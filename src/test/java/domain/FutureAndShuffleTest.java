@@ -63,32 +63,39 @@ class FutureAndShuffleTest {
     }
 
     @Test
-    void seeFutureWithThreeCards() {
+    void seeFutureWithThreeCardsHidesTheThird() {
         Game game = game(
             List.of("See the Future"),
             List.of("Skip", "Attack", "Favor")
         );
 
         assertEquals(
-            List.of("Skip", "Attack", "Favor"),
+            List.of("Skip", "Attack"),
             game.seeTheFuture()
         );
     }
 
     @Test
-    void seeFutureWithFourCardsOnlyShowsThree() {
+    void seeFutureWithFourCardsOnlyShowsTwo() {
         Game game = game(
             List.of("See the Future"),
             List.of("Skip", "Attack", "Favor", "Nope")
         );
 
         assertEquals(
-            List.of("Skip", "Attack", "Favor"),
+            List.of("Skip", "Attack"),
             game.seeTheFuture()
         );
 
         assertEquals(4, game.getDrawPileSize());
         assertEquals(0, game.getCurrentPlayer().getId());
+
+        game.draw();
+        game.draw();
+        game.draw();
+        game.draw();
+        assertEquals(List.of("Skip", "Favor"), game.getPlayers().get(0).getHand());
+        assertEquals(List.of("Attack", "Nope"), game.getPlayers().get(1).getHand());
     }
 
     @Test
