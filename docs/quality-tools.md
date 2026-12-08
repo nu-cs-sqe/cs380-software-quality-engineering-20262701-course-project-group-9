@@ -28,7 +28,7 @@ course's BVA, draft PR, red/green commits, and teammate-review workflow.
 
 The 2023 Grab & Game edition limits See the Future to two cards. The card tests cover piles of zero through four cards and check the following draws. The CLI tests use an echoed keyboard to check the handoff after hand inspection and Defuse reinsertion, including invalid input, EOF and a disconnected reader.
 
-Against the prior production code, 14 of 300 JUnit cases failed on the preview or terminal behavior. After the fixes, `./gradlew clean build qualityCheck --continue --console=plain` passed all 300 tests with zero skips. JaCoCo covered all 753 lines, 333 branches and 321 complexity units. PIT recorded 446 of 446 mutations as killed, including the input loops that keep reading after EOF. Checkstyle and SpotBugs reported zero findings in production and test code.
+Against the prior production code, 14 of 300 JUnit cases failed on the preview or terminal behavior. On December 7, 2026, the [updated game](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-9/commit/e34eb3e) passed all 300 tests with zero skips when we ran `./gradlew clean build qualityCheck --continue --console=plain`. JaCoCo covered all 753 lines, 333 branches and 321 complexity units. PIT recorded 446 of 446 mutations as killed, including the input loops that keep reading after EOF. Checkstyle and SpotBugs reported zero findings in production and test code.
 
 ## Final BVA review (December 5, 2026)
 
@@ -38,13 +38,15 @@ On [PR #45](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-2026
 
 ## Verified baseline (November 16, 2026)
 
+The [course schedule](https://docs.google.com/spreadsheets/d/1HjAOnpIdBHnfmZMq-UstxdC9lRjytlqslZ95WiOKJuQ/edit#gid=0&range=C15:C16) lists code coverage and mutation testing on November 4. On November 16, [PR #13](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-9/pull/13) added JaCoCo and PIT to project CI.
+
 The full clean build and qualityCheck passed from IntelliJ: 40 tests, zero Checkstyle or SpotBugs findings, 100% JaCoCo line and branch coverage, and 38/40 PIT mutants killed (95%). The two surviving mutants remove Collections.shuffle calls in CardDistribution; the tests verify distribution constraints but do not establish randomness. No mutants are excluded to hide this gap.
 
 SpotBugs initially reported CT_CONSTRUCTOR_THROW in the four setup classes. Making these concrete classes final resolves the finalizer-subclass risk while preserving constructor validation and all existing tests. They are no longer subclassable. No new gameplay behavior is introduced.
 
 ## Earlier local setup baseline
 
-Before elimination and playable turns, setup passed 98 tests and both linters. JaCoCo covered 131/131 lines and 46/46 branches. PIT killed 62/65 mutants. These numbers describe that earlier build.
+The [November 16 weekly report](weekly-report/report.md#progress-as-of-november-16) records a separate run on the combined setup branch. All 98 tests and both linters passed. JaCoCo covered 131/131 lines and 46/46 branches. PIT killed 62/65 mutants. These numbers describe that earlier build.
 
 ## Local turn and console results (November 24, 2026)
 
