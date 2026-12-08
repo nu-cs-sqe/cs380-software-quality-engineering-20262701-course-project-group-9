@@ -21,7 +21,7 @@ class ConsoleGameTest {
     private BufferedReader input;
 
     private ConsoleGame console(String script) {
-        input = new BufferedReader(new StringReader(script));
+        input = new ScriptedReader(new StringReader(script));
         return new ConsoleGame(input, new PrintStream(output, true, StandardCharsets.UTF_8));
     }
 
@@ -45,7 +45,7 @@ class ConsoleGameTest {
     String clear = "\033[2J\033[H";
 
     assertTrue(text.contains(
-        "Future cards: [Attack, Shuffle, Favor]"
+        "Future cards: [Attack, Shuffle]"
     ));
 
     assertTrue(text.contains(

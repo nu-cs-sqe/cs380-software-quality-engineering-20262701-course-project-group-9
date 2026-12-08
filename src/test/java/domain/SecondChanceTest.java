@@ -64,6 +64,7 @@ class SecondChanceTest {
         );
 
         game.secondChance();
+        assertTrue(game.getCurrentPlayer().getHand().isEmpty());
 
         game.draw();
         assertEquals(
@@ -139,6 +140,11 @@ class SecondChanceTest {
 
         assertEquals(0, game.getCurrentPlayer().getId());
         assertEquals(2, game.getDrawPileSize());
+
+        game.draw();
+        assertEquals(List.of("Second Chance", "Skip"), game.getPlayers().get(0).getHand());
+        game.draw();
+        assertEquals(List.of("Attack"), game.getPlayers().get(1).getHand());
     }
 
     @Test

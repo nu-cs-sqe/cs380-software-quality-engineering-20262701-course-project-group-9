@@ -82,7 +82,7 @@ The important boundary is between holding no card and at least one card.
 
 - S204: Three Cards in Draw Pile
   - Methods: `Game.secondChance`
-  - Test: [multipleCardsPreserveOrderAfterRotation](../../src/test/java/domain/SecondChanceTest.java#L82)
+  - Test: [multipleCardsPreserveOrderAfterRotation](../../src/test/java/domain/SecondChanceTest.java#L83)
   - input: hand = ["Second Chance"], deck = ["Attack", "Skip", "Favor"]
   - output: deck = ["Skip", "Favor", "Attack"]; turn unchanged.
 
@@ -90,19 +90,19 @@ The important boundary is between holding no card and at least one card.
 
 - S205: No Second Chance Card
   - Methods: `Game.secondChance`
-  - Test: [missingCardIsRejected](../../src/test/java/domain/SecondChanceTest.java#L108)
+  - Test: [missingCardIsRejected](../../src/test/java/domain/SecondChanceTest.java#L109)
   - input: hand = ["Skip"], deck = ["Attack"]
   - output: IllegalStateException; hand and deck remain unchanged.
 
 - S206: Exactly One Second Chance Card
   - Methods: `Game.secondChance`
-  - Test: [singleCardPreservesDeck](../../src/test/java/domain/SecondChanceTest.java#L40)
+  - Test: [twoCardsAreRotated](../../src/test/java/domain/SecondChanceTest.java#L60)
   - input: hand = ["Second Chance"], deck = ["Attack", "Skip"]
   - output: Second Chance is consumed; deck = ["Skip", "Attack"].
 
 - S207: Two Second Chance Cards
   - Methods: `Game.secondChance`
-  - Test: [consumesExactlyOneCopy](../../src/test/java/domain/SecondChanceTest.java#L127)
+  - Test: [consumesExactlyOneCopy](../../src/test/java/domain/SecondChanceTest.java#L128)
   - input: hand = ["Second Chance", "Second Chance"],
            deck = ["Attack", "Skip"]
   - output: Exactly one Second Chance remains in hand;
@@ -112,7 +112,7 @@ The important boundary is between holding no card and at least one card.
 
 - S208: Kitten Reinsertion Pending
   - Methods: `Game.secondChance`
-  - Test: [cannotPlayDuringKittenReinsertion](../../src/test/java/domain/SecondChanceTest.java#L145)
+  - Test: [cannotPlayDuringKittenReinsertion](../../src/test/java/domain/SecondChanceTest.java#L151)
   - input: hand = ["Second Chance", "Defuse"],
            deck initially = ["Exploding Kitten", "Skip"];
            player draws Exploding Kitten.
@@ -121,7 +121,7 @@ The important boundary is between holding no card and at least one card.
 
 - S209: Game Already Finished
   - Methods: `Game.secondChance`
-  - Test: [cannotPlayAfterGameEnds](../../src/test/java/domain/SecondChanceTest.java#L167)
+  - Test: [cannotPlayAfterGameEnds](../../src/test/java/domain/SecondChanceTest.java#L173)
   - input: A game where one player has been eliminated and
            a winner has been determined.
   - output: IllegalStateException when attempting Second Chance.
@@ -130,19 +130,19 @@ The important boundary is between holding no card and at least one card.
 
 - S210: Turn Preservation
   - Methods: `Game.secondChance`
-  - Test: [multipleCardsPreserveOrderAfterRotation](../../src/test/java/domain/SecondChanceTest.java#L82)
+  - Test: [multipleCardsPreserveOrderAfterRotation](../../src/test/java/domain/SecondChanceTest.java#L83)
   - input: Current player uses Second Chance with a nonempty deck.
   - output: The same player remains the current player.
 
 - S211: Draw Pile Size Preservation
   - Methods: `Game.secondChance`
-  - Test: [multipleCardsPreserveOrderAfterRotation](../../src/test/java/domain/SecondChanceTest.java#L82)
+  - Test: [multipleCardsPreserveOrderAfterRotation](../../src/test/java/domain/SecondChanceTest.java#L83)
   - input: deck = ["Attack", "Skip", "Favor"].
   - output: Draw pile size remains 3 after Second Chance.
 
 - S212: Card Order Verification
   - Methods: `Game.secondChance`
-  - Test: [multipleCardsPreserveOrderAfterRotation](../../src/test/java/domain/SecondChanceTest.java#L82)
+  - Test: [multipleCardsPreserveOrderAfterRotation](../../src/test/java/domain/SecondChanceTest.java#L83)
   - input: deck = ["Attack", "Skip", "Favor"];
            player uses Second Chance and players draw in order.
   - output: Draw order is ["Skip", "Favor", "Attack"].
@@ -163,7 +163,7 @@ The important boundary is between holding no card and at least one card.
 
 - S215: Project Deck Integration
   - Methods: `GameSetup`
-  - Test: [projectDeckContainsOneSecondChance](../../src/test/java/domain/SecondChanceTest.java#L190)
+  - Test: [projectDeckContainsOneSecondChance](../../src/test/java/domain/SecondChanceTest.java#L196)
   - input: Initialize a normal game using GameSetup.
   - output: Exactly one Second Chance card exists across
             all initial player hands and the remaining draw pile.

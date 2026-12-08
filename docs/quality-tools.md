@@ -18,11 +18,17 @@ imports, 120-column lines, and basic correctness rules. Static wildcard imports
 for JUnit assertions are allowed. Linters fail the build on reported violations;
 no blanket exclusions or ignored failures are configured.
 
-JaCoCo reports all compiled main classes. PIT targets the domain classes and `ui.ConsoleGame`. It runs the domain and console tests with JUnit 5. The launcher is exercised separately through Gradle.
+JaCoCo reports all compiled main classes. PIT targets the domain classes, `ui.ConsoleGame` and `ui.Messages`. It runs the domain and console tests with JUnit 5. The launcher is exercised separately through Gradle.
 
 These are build/configuration changes, not new game behavior. Existing unit
 tests remain the regression suite. Future behavior changes must follow the
 course's BVA, draft PR, red/green commits, and teammate-review workflow.
+
+## Shared-terminal and card-rule checks
+
+The 2023 Grab & Game edition limits See the Future to two cards. The card tests cover piles of zero through four cards and check the following draws. The CLI tests use an echoed keyboard to check the handoff after hand inspection and Defuse reinsertion, including invalid input, EOF and a disconnected reader.
+
+Against the prior production code, 14 of 300 JUnit cases failed on the preview or terminal behavior. After the fixes, `./gradlew clean build qualityCheck --continue --console=plain` passed all 300 tests with zero skips. JaCoCo covered all 753 lines, 333 branches and 321 complexity units. PIT recorded 446 of 446 mutations as killed, including the input loops that keep reading after EOF. Checkstyle and SpotBugs reported zero findings in production and test code.
 
 ## Final BVA review (December 5, 2026)
 
