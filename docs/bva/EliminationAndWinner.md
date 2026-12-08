@@ -1,6 +1,6 @@
 # Elimination and winner detection
 
-These cases begin with no Cat Pair winner. The [Cat Pair victory analysis](CatPairWin.md) covers the independent steal threshold. These are regression tests added after the implementation in PRs #18 and #19. They do not establish test-first history for those PRs.
+These cases begin with no Cat Pair winner. The [Cat Pair victory analysis](CatPairWin.md) covers the independent steal threshold. On November 22, 2026, the team implemented [player elimination (PR #18)](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-9/commit/fc9f20d) and [last-survivor detection (PR #19)](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-9/commit/d42a9ef). On November 24, the team added [this boundary analysis and its regression tests](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-9/commit/13cd1d3).
 
 | ID | Method(s) | Input/state | Expected result | Implemented in JUnit |
 | --- | --- | --- | --- | --- |
