@@ -14,9 +14,9 @@
 
 ## Exceptions
 ### Code Coverage
-None. JaCoCo covered all 318 complexity units, 338 branches and 743 lines. [Coverage report](docs/quality-tools.md#card-effects-and-coverage)
+JaCoCo covered all 321 complexity units, 333 branches and 753 lines. [Verification results](docs/quality-tools.md#shared-terminal-and-card-rule-checks)
 ### Mutation Testing
-N/A
+PIT killed all 446 mutations in the configured scope. [Mutation scope and results](docs/quality-tools.md#shared-terminal-and-card-rule-checks)
 ### Team scope and card contributions
 
 Course staff approved Isaiah Hashimoto and Hanwen (Austin) Liu continuing as a two-person team after a teammate withdrew. The table links the merged implementations of three existing cards and one original card per person.
@@ -30,9 +30,9 @@ Austin also implemented [playing a Cat Pair to steal a card](https://github.com/
 
 ## Play locally
 
-Run `./gradlew -q run --console=plain` with JDK 11. At the language menu, press Enter for English (`1` or `en`) or choose Spanish (`2` or `es`). Enter the player count (2–4), a name for each seat, and the first seat number. On your turn, `hand` shows your cards, `draw` draws a card, and `skip` spends a Skip. With `favor`, choose an opponent and pass them the keyboard. They press Enter, pick the card to give you, and pass the keyboard back. You can then play another card or draw. If you draw a kitten with Defuse, enter its new position. Position 0 is the top of the pile.
+Run `./gradlew -q run --console=plain` with JDK 11. At the language menu, press Enter for English (`1` or `en`) or choose Spanish (`2` or `es`). Enter the player count (2–4), a name for each seat, and the first seat number. On your turn, `hand` shows your cards, `draw` draws a card, and `skip` spends a Skip. With `favor`, choose an opponent and pass them the keyboard. They press Enter, pick the card to give you, and pass the keyboard back. You can then play another card or draw. If you draw a kitten with Defuse, enter its new position. Position 0 is the top of the pile. In a terminal with alternate-screen support, your hand and typed reinsertion position are hidden before the next player takes the keyboard.
 
-Play `soundcheck` to announce how many Exploding Kittens are among the next five cards. If fewer than five remain, count the remaining pile. Everyone hears the count and the player who used the card keeps the turn. The game adds four Favors, one Soundcheck and one Second Chance to the 42-card Canvas deck. Each player receives a Defuse plus five cards. Spare Defuses can appear in those five cards. The `future` and `shuffle` commands are also available when you hold the matching cards.
+Play `soundcheck` to announce how many Exploding Kittens are among the next five cards. If fewer than five remain, count the remaining pile. Everyone hears the count and the player who used the card keeps the turn. The game adds four Favors, one Soundcheck and one Second Chance to the 42-card Canvas deck. Each player receives a Defuse plus five cards. Spare Defuses can appear in those five cards. With `future`, privately preview up to two cards in draw order. With `shuffle`, shuffle the remaining pile. Both commands require the matching card.
 
 **How to win.** Be the last player standing or be the first to steal two cards with Cat Pair. Play two identical cat cards with `pair` and choose an opponent. The steals may happen on different turns. A canceled pair or a pair that takes no card earns no credit.
 

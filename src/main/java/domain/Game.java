@@ -348,19 +348,7 @@ public final class Game {
             throw new GameActionException(GameActionException.Reason.NO_FAVOR);
         }
 
-        List<Integer> seats = new ArrayList<>();
-
-        for (int seat = 0; seat < players.size(); seat++) {
-            Player target = players.get(seat);
-
-            if (seat != current
-                    && target.isAlive()
-                    && !target.getHand().isEmpty()) {
-                seats.add(seat);
-            }
-        }
-
-        return seats;
+        return opponentsWithCards();
     }
 
     // Favor: receive the card selected by an opponent.
@@ -405,7 +393,10 @@ public final class Game {
     // Cat Pair: find living opponents holding cards.
     public List<Integer> catPairTargets() {
         requireAction();
+        return opponentsWithCards();
+    }
 
+    private List<Integer> opponentsWithCards() {
         List<Integer> targets = new ArrayList<>();
 
         for (int seat = 0; seat < players.size(); seat++) {
@@ -543,7 +534,7 @@ public final class Game {
         actionVersion++;
     }
 
-    // Reveal up to three upcoming cards.
+    // Grab & Game uses the two-card version of See the Future.
     public List<String> seeTheFuture() {
         requireAction();
 
@@ -553,7 +544,7 @@ public final class Game {
             throw new GameActionException(GameActionException.Reason.NO_FUTURE);
         }
 
-        int numberOfCards = Math.min(3, deck.size());
+        int numberOfCards = Math.min(2, deck.size());
         actionVersion++;
 
         return new ArrayList<>(
