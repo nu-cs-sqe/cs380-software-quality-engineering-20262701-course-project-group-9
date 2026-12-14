@@ -222,4 +222,18 @@ class AttackTest {
         assertEquals(1, game.getCurrentPlayer().getId());
         assertEquals(2, game.getTurnsRemaining());
     }
+
+    @Test
+    void attackingOnTheLastOwedTurnTransfersThreeTurns() {
+        Game game = game(List.of("Attack"), List.of("Skip", "Attack"), List.of("Favor"));
+        game.attack();
+        game.skip();
+        assertEquals(1, game.getTurnsRemaining());
+
+        game.attack();
+
+        assertEquals(0, game.getCurrentPlayer().getId());
+        assertEquals(3, game.getTurnsRemaining());
+        assertEquals(1, game.getDrawPileSize());
+    }
 }

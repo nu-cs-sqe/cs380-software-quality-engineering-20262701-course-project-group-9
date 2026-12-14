@@ -235,4 +235,22 @@ class NopeTest {
         assertEquals(List.of("Nope"), game.getPlayers().get(1).getHand());
         assertTrue(game.getPlayers().get(0).getHand().contains("Skip"));
     }
+
+    @Test
+    void repeatedDonorResponsesPreserveTheProjectedFavorOrderOnRetry() {
+        List<String> actor = List.of("Favor", "Nope", "Nope");
+        List<String> donor = List.of("Nope", "First", "Nope", "Last");
+        Game game = game(actor, donor, "Skip");
+        PendingAction favor = game.declareFavor(1);
+        List<Integer> responses = List.of(1, 0, 1, 0);
+
+        assertEquals(List.of("First", "Last"), favor.favorChoices(responses));
+        rejected(INVALID_CARD, () -> favor.resolve(responses, 2));
+        assertEquals(actor, game.getCurrentPlayer().getHand());
+        assertEquals(donor, game.getPlayers().get(1).getHand());
+
+        favor.resolve(responses, 1);
+        assertEquals(List.of("Last"), game.getCurrentPlayer().getHand());
+        assertEquals(List.of("First"), game.getPlayers().get(1).getHand());
+    }
 }

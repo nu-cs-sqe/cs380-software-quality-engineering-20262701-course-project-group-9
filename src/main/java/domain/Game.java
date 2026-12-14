@@ -12,13 +12,12 @@ import static domain.GameActionException.Reason.*;
 
 public final class Game {
     private final List<Player> players;
-    private final List<String> deck;
+    private final DrawPile pile;
+    private final TurnOrder turns;
+    private final HandTransfers transfers;
+    private final NopeResponses nopes;
     private final WinCondition win;
-
-    private int current;
-    private boolean reinsertion;
     private long actionVersion;
-    private static final String NOPE = "Nope";
 
     @FunctionalInterface
     private interface CardEffect {
@@ -105,60 +104,38 @@ public final class Game {
         }
     }
 
-    // Attack card state
-    private int turnsRemaining = 1;
-    private boolean underAttack;
-
-    // Standard cat card types
-    private static final List<String> CAT_CARDS = List.of(
-            "Tacocat",
-            "Cattermelon",
-            "Hairy Potato Cat",
-            "Beard Cat",
-            "Rainbow-Ralphing Cat"
-    );
-
     public Game(List<Player> players, List<String> deck, int start) {
         new PlayerSetup(players.size());
         new TurnInitialization(players.size(), start);
-
-        this.players = players.stream()
-                .map(Game::copyPlayer)
-                .collect(Collectors.toList());
-
+        this.players = players.stream().map(Player::copy).collect(Collectors.toList());
         if (this.players.stream().anyMatch(player -> !player.isAlive())) {
             throw new IllegalArgumentException("Start with living players");
         }
-
-        this.deck = new DeckSetup(deck).getCards();
-        current = start;
+        pile = new DrawPile(deck);
+        turns = new TurnOrder(this.players, start);
+        transfers = new HandTransfers(this.players);
+        nopes = new NopeResponses(this.players);
         win = new WinCondition(this.players);
     }
 
     public Game(GameSetup setup) {
-        this(
-                setup.getPlayers(),
-                setup.getDrawPile(),
-                setup.getCurrentPlayerIndex()
-        );
+        this(setup.getPlayers(), setup.getDrawPile(), setup.getCurrentPlayerIndex());
     }
 
     public Player getCurrentPlayer() {
-        return copyPlayer(players.get(current));
+        return turns.current().copy();
     }
 
     public List<Player> getPlayers() {
-        return players.stream()
-                .map(Game::copyPlayer)
-                .collect(Collectors.toList());
+        return players.stream().map(Player::copy).collect(Collectors.toList());
     }
 
     public int getDrawPileSize() {
-        return deck.size();
+        return pile.size();
     }
 
     public Optional<Player> getWinner() {
-        return win.getWinner().map(Game::copyPlayer);
+        return win.getWinner().map(Player::copy);
     }
 
     public boolean wonByCatPair() {
@@ -166,11 +143,11 @@ public final class Game {
     }
 
     public boolean needsReinsertion() {
-        return reinsertion;
+        return pile.needsReinsertion();
     }
 
     public int getTurnsRemaining() {
-        return turnsRemaining;
+        return turns.remaining();
     }
 
     public PendingAction declareAction(Action action) {
@@ -185,7 +162,7 @@ public final class Game {
     }
 
     public PendingAction declareCatPair(String cat, int targetSeat) {
-        if (cat == null || !CAT_CARDS.contains(cat)) {
+        if (cat == null || !HandTransfers.isCat(cat)) {
             throw new GameActionException(INVALID_ACTION);
         }
         return new PendingAction(Action.CAT_PAIR, cat, targetSeat);
@@ -204,13 +181,14 @@ public final class Game {
             this.card = card;
             this.targetSeat = targetSeat;
             this.version = actionVersion;
-            if (Collections.frequency(players.get(current).getHand(), card) < cardCost()) {
+            if (Collections.frequency(turns.current().getHand(), card) < cardCost()) {
                 throw new GameActionException(action.missing);
             }
-            if (action == Action.SECOND && deck.isEmpty()) {
-                throw new GameActionException(EMPTY_PILE);
+            if (action == Action.SECOND) {
+                pile.requireCard();
             }
-            if ((action == Action.FAVOR || action == Action.CAT_PAIR) && !catPairTargets().contains(targetSeat)) {
+            if ((action == Action.FAVOR || action == Action.CAT_PAIR)
+                    && !transfers.targets(turns.current()).contains(targetSeat)) {
                 throw new GameActionException(INVALID_TARGET);
             }
         }
@@ -220,7 +198,7 @@ public final class Game {
         }
 
         private int cardCost() {
-            return action == Action.CAT_PAIR ? 2 : 1;
+            return action == Action.CAT_PAIR ? HandTransfers.PAIR_SIZE : 1;
         }
 
         /** Validates all responses without spending any cards. Seats are zero-based. */
@@ -229,60 +207,42 @@ public final class Game {
             if (version != actionVersion) {
                 throw new GameActionException(STALE_ACTION);
             }
-            int[] remaining = new int[players.size()];
-            for (int seat = 0; seat < players.size(); seat++) {
-                remaining[seat] = Collections.frequency(players.get(seat).getHand(), NOPE);
-            }
-            for (Integer seat : responses) {
-                if (seat == null || seat < 0 || seat >= players.size() || !players.get(seat).isAlive()) {
-                    throw new GameActionException(INVALID_RESPONDER);
-                }
-                if (remaining[seat]-- == 0) {
-                    throw new GameActionException(NO_NOPE);
-                }
-            }
+            nopes.validate(responses);
         }
 
-        /** Returns the donor's choices after the staged Nopes, for the donor's private prompt. */
         public List<String> favorChoices(List<Integer> responses) {
             validateResponses(responses);
             if (action != Action.FAVOR || isCanceledBy(responses)) {
                 throw new GameActionException(INVALID_ACTION);
             }
-            return remainingTargetHand(responses);
-        }
-
-        private List<String> remainingTargetHand(List<Integer> responses) {
-            List<String> hand = players.get(targetSeat).getHand();
-            for (int count = Collections.frequency(responses, targetSeat); count > 0; count--) {
-                hand.remove(NOPE);
-            }
-            return hand;
+            return nopes.remainingHand(targetSeat, responses);
         }
 
         public ActionResult resolve(List<Integer> responses) {
             return resolve(responses, -1);
         }
 
-        /** The Favor index refers to the projected hand after spending the responses. */
+        /** Validate the donor's projected hand before committing any responses. */
         public ActionResult resolve(List<Integer> responses, int favorIndex) {
             List<Integer> chain = new ArrayList<>(responses);
             validateResponses(chain);
             boolean canceled = isCanceledBy(chain);
             if (!canceled && action == Action.FAVOR) {
-                int choices = remainingTargetHand(chain).size();
-                if (choices == 0 ? favorIndex != -1 : favorIndex < 0 || favorIndex >= choices) {
-                    throw new GameActionException(INVALID_CARD);
-                }
+                validateFavorChoice(chain, favorIndex);
             }
-            for (int seat : chain) {
-                players.get(seat).spend(NOPE);
-            }
+            nopes.spend(chain);
             if (canceled) {
                 spendDeclaredCards();
                 return ActionResult.canceled();
             }
             return action.effect.play(this, favorIndex);
+        }
+
+        private void validateFavorChoice(List<Integer> responses, int index) {
+            int choices = nopes.remainingHand(targetSeat, responses).size();
+            if (choices == 0 ? index != -1 : index < 0 || index >= choices) {
+                throw new GameActionException(INVALID_CARD);
+            }
         }
 
         /** Reports whether the staged Nopes cancel this action, without spending any cards. */
@@ -292,7 +252,7 @@ public final class Game {
 
         private void spendDeclaredCards() {
             for (int copy = 0; copy < cardCost(); copy++) {
-                players.get(current).spend(card);
+                turns.current().spend(card);
             }
             actionVersion++;
         }
@@ -314,242 +274,86 @@ public final class Game {
         }
     }
 
-    // Draw one card and complete one required turn.
     public void draw() {
         requireAction();
-
-        if (deck.isEmpty()) {
-            throw new GameActionException(GameActionException.Reason.EMPTY_PILE);
-        }
-
-        String card = deck.remove(0);
+        pile.drawFor(turns.current());
         actionVersion++;
-        Player player = players.get(current);
-
-        if ("Exploding Kitten".equals(card)) {
-            if (player.getHand().contains("Defuse")) {
-                reinsertion = true;
-                return;
-            }
-
-            player.eliminate();
-        } else {
-            player.receive(card);
+        if (!pile.needsReinsertion()) {
+            turns.finishTurn();
         }
-
-        finishTurn();
     }
 
-    // Favor: find opponents who have cards.
+    public void reinsertKitten(int position) {
+        pile.reinsertKitten(turns.current(), position);
+        actionVersion++;
+        turns.finishTurn();
+    }
+
     public List<Integer> favorTargets() {
         requireAction();
-
-        if (!players.get(current).getHand().contains("Favor")) {
-            throw new GameActionException(GameActionException.Reason.NO_FAVOR);
-        }
-
-        return opponentsWithCards();
+        transfers.requireFavor(turns.current());
+        return transfers.targets(turns.current());
     }
 
-    // Favor: receive the card selected by an opponent.
     public void favor(int targetSeat, int cardIndex) {
-        if (!favorTargets().contains(targetSeat)) {
-            throw new IllegalArgumentException(
-                    "Choose an opponent with a card"
-            );
-        }
-
-        Player target = players.get(targetSeat);
-
-        if (cardIndex < 0 || cardIndex >= target.getHand().size()) {
-            throw new IllegalArgumentException(
-                    "Card outside target hand"
-            );
-        }
-
-        Player actor = players.get(current);
-
-        actor.spend("Favor");
-        actor.receive(target.giveCardAt(cardIndex));
+        requireAction();
+        transfers.favor(turns.current(), targetSeat, cardIndex);
         actionVersion++;
     }
 
-    // Cat Pair: return all types with at least two copies.
     public List<String> availableCatPairs() {
         requireAction();
-
-        List<String> hand = players.get(current).getHand();
-        List<String> pairs = new ArrayList<>();
-
-        for (String cat : CAT_CARDS) {
-            if (Collections.frequency(hand, cat) >= 2) {
-                pairs.add(cat);
-            }
-        }
-
-        return pairs;
+        return transfers.pairs(turns.current());
     }
 
-    // Cat Pair: find living opponents holding cards.
     public List<Integer> catPairTargets() {
         requireAction();
-        return opponentsWithCards();
+        return transfers.targets(turns.current());
     }
 
-    private List<Integer> opponentsWithCards() {
-        List<Integer> targets = new ArrayList<>();
-
-        for (int seat = 0; seat < players.size(); seat++) {
-            Player target = players.get(seat);
-
-            if (seat != current
-                    && target.isAlive()
-                    && !target.getHand().isEmpty()) {
-                targets.add(seat);
-            }
-        }
-
-        return targets;
-    }
-
-    // Play Cat Pair with a standard random generator.
     public String catPair(String catType, int targetSeat) {
         return catPair(catType, targetSeat, new Random());
     }
 
-    // Play two identical cat cards to steal a random card.
-    // An injectable Random allows deterministic JUnit tests.
-    public String catPair(
-            String catType, int targetSeat, Random random) {
-
+    public String catPair(String catType, int targetSeat, Random random) {
         requireAction();
-
-        if (random == null) {
-            throw new IllegalArgumentException(
-                    "Random must not be null"
-            );
-        }
-
-        if (!CAT_CARDS.contains(catType)) {
-            throw new IllegalArgumentException(
-                    "Invalid cat card type"
-            );
-        }
-
-        Player actor = players.get(current);
-
-        if (Collections.frequency(actor.getHand(), catType) < 2) {
-            throw new GameActionException(GameActionException.Reason.NEED_PAIR);
-        }
-
-        if (!catPairTargets().contains(targetSeat)) {
-            throw new IllegalArgumentException(
-                    "Choose an opponent with a card"
-            );
-        }
-
-        Player target = players.get(targetSeat);
-
-        // Validate and choose the index before consuming cards.
-        int cardIndex = random.nextInt(target.getHand().size());
-
-        actor.spend(catType);
-        actor.spend(catType);
-
-        String stolen = target.giveCardAt(cardIndex);
-        actor.receive(stolen);
+        Player actor = turns.current();
+        String stolen = transfers.steal(actor, catType, targetSeat, random);
         win.recordCatPairSteal(actor);
         actionVersion++;
         return stolen;
     }
 
-    // Soundcheck: count kittens among the top five cards.
     public int soundcheck() {
-        requireAction();
-
-        if (!players.get(current).spend("Soundcheck")) {
-            throw new GameActionException(GameActionException.Reason.NO_SOUNDCHECK);
-        }
-
-        int end = Math.min(5, deck.size());
-        actionVersion++;
-
-        return Collections.frequency(
-                deck.subList(0, end),
-                "Exploding Kitten"
-        );
+        playCard(Action.SOUNDCHECK);
+        return pile.soundcheck();
     }
 
-    // Second Chance: move the top card to the bottom.
     public void secondChance() {
         requireAction();
-
-        Player player = players.get(current);
-
-        if (!player.getHand().contains("Second Chance")) {
-            throw new GameActionException(GameActionException.Reason.NO_SECOND);
+        Player player = turns.current();
+        if (!player.getHand().contains(Action.SECOND.card)) {
+            throw new GameActionException(NO_SECOND);
         }
-
-        if (deck.isEmpty()) {
-            throw new GameActionException(GameActionException.Reason.EMPTY_PILE);
-        }
-
-        player.spend("Second Chance");
-
-        String topCard = deck.remove(0);
-        deck.add(topCard);
+        pile.requireCard();
+        player.spend(Action.SECOND.card);
+        pile.moveTopToBottom();
         actionVersion++;
     }
 
-    // Attack: transfer required turns to the next player.
     public void attack() {
-        requireAction();
-
-        Player player = players.get(current);
-
-        if (!player.spend("Attack")) {
-            throw new GameActionException(GameActionException.Reason.NO_ATTACK);
-        }
-
-        int targetTurns = underAttack
-                ? turnsRemaining + 2
-                : 2;
-
-        advance();
-
-        turnsRemaining = targetTurns;
-        underAttack = true;
-        actionVersion++;
+        playCard(Action.ATTACK);
+        turns.attack();
     }
 
-    // Skip completes one required turn.
     public void skip() {
-        requireAction();
-
-        if (!players.get(current).spend("Skip")) {
-            throw new GameActionException(GameActionException.Reason.NO_SKIP);
-        }
-
-        finishTurn();
-        actionVersion++;
+        playCard(Action.SKIP);
+        turns.finishTurn();
     }
 
-    // Grab & Game uses the two-card version of See the Future.
     public List<String> seeTheFuture() {
-        requireAction();
-
-        Player player = players.get(current);
-
-        if (!player.spend("See the Future")) {
-            throw new GameActionException(GameActionException.Reason.NO_FUTURE);
-        }
-
-        int numberOfCards = Math.min(2, deck.size());
-        actionVersion++;
-
-        return new ArrayList<>(
-                deck.subList(0, numberOfCards)
-        );
+        playCard(Action.FUTURE);
+        return pile.seeTheFuture();
     }
 
     public void shuffle() {
@@ -558,90 +362,28 @@ public final class Game {
 
     public void shuffle(Random random) {
         requireAction();
-
         if (random == null) {
-            throw new IllegalArgumentException(
-                    "Random must not be null"
-            );
+            throw new IllegalArgumentException("Random must not be null");
         }
+        spendCard(Action.SHUFFLE);
+        pile.shuffle(random);
+    }
 
-        Player player = players.get(current);
+    private void playCard(Action action) {
+        requireAction();
+        spendCard(action);
+    }
 
-        if (!player.spend("Shuffle")) {
-            throw new GameActionException(GameActionException.Reason.NO_SHUFFLE);
+    private void spendCard(Action action) {
+        if (!turns.current().spend(action.card)) {
+            throw new GameActionException(action.missing);
         }
-
-        Collections.shuffle(deck, random);
         actionVersion++;
     }
 
-    // Reinsert an Exploding Kitten after Defuse.
-    public void reinsertKitten(int position) {
-        if (!reinsertion) {
-            throw new GameActionException(GameActionException.Reason.NO_KITTEN);
-        }
-
-        if (position < 0 || position > deck.size()) {
-            throw new IllegalArgumentException(
-                    "Position outside draw pile"
-            );
-        }
-
-        players.get(current).spend("Defuse");
-
-        deck.add(position, "Exploding Kitten");
-        reinsertion = false;
-        actionVersion++;
-
-        finishTurn();
-    }
-
-    // Reject actions after the game ends or during reinsertion.
     private void requireAction() {
-        if (win.isGameOver() || reinsertion) {
-            throw new GameActionException(GameActionException.Reason.ACTION_BLOCKED);
+        if (win.isGameOver() || pile.needsReinsertion()) {
+            throw new GameActionException(ACTION_BLOCKED);
         }
-    }
-
-    // Finish one required turn while respecting Attack debt.
-    private void finishTurn() {
-        Player player = players.get(current);
-
-        if (!player.isAlive()) {
-            turnsRemaining = 1;
-            underAttack = false;
-            advance();
-            return;
-        }
-
-        if (turnsRemaining > 1) {
-            turnsRemaining--;
-            return;
-        }
-
-        turnsRemaining = 1;
-        underAttack = false;
-        advance();
-    }
-
-    // Move to the next living player.
-    private void advance() {
-        do {
-            current = (current + 1) % players.size();
-        } while (!players.get(current).isAlive());
-    }
-
-    private static Player copyPlayer(Player source) {
-        Player copy = new Player(
-                source.getId(),
-                source.getName(),
-                source.getHand()
-        );
-
-        if (!source.isAlive()) {
-            copy.eliminate();
-        }
-
-        return copy;
     }
 }

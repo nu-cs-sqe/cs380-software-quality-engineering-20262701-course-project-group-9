@@ -104,4 +104,16 @@ class FavorTest {
         assertThrows(IllegalStateException.class, () -> game.favor(0, 0));
         assertEquals(List.of("Favor"), game.getWinner().orElseThrow().getHand());
     }
+
+    @Test
+    void cannotListFavorTargetsWhileAKittenNeedsReinsertion() {
+        Game game = new Game(List.of(new Player(0, "A", List.of("Favor", "Defuse")),
+                new Player(1, "B", List.of("Skip"))), List.of("Exploding Kitten"), 0);
+        game.draw();
+
+        GameActionException failure = assertThrows(GameActionException.class, game::favorTargets);
+        assertEquals(GameActionException.Reason.ACTION_BLOCKED, failure.getReason());
+        game.reinsertKitten(0);
+        assertEquals(List.of("Favor"), game.getPlayers().get(0).getHand());
+    }
 }

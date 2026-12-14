@@ -16,8 +16,20 @@ Setup uses separate Java classes for player validation, deck creation, dealing a
 
 A player's ID and name stay fixed. Drawing, spending or stealing a card changes the hand, and drawing an undefused kitten eliminates the player. The domain uses stable card IDs. The console translates those IDs for display.
 
+## Gameplay
+
+`Game` coordinates each move and tracks its version so a pending action cannot be reused after another move. Its public methods and nested action types remain the entry points for callers.
+
+| Class | Responsibility |
+| --- | --- |
+| `TurnOrder` | Track the active seat and owed turns, including stacked attacks and eliminated seats. |
+| `DrawPile` | Handle drawing, Defuse reinsertion, previews, shuffling and moving the top card. |
+| `HandTransfers` | Check opponents and card costs before transferring a Favor or Cat Pair card. |
+| `NopeResponses` | Validate staged responses and project the donor's remaining hand before spending cards. |
+| `WinCondition` | Identify a sole survivor or a player who has completed two Cat Pair steals. |
+
 ## Command-line interface
 
-`Main` starts `ConsoleGame`, which reads input and displays prompts in the selected language. `Game` handles draws, turns, card effects and player elimination. `WinCondition` checks for a sole survivor or a second successful Cat Pair steal.
+`Main` starts `ConsoleGame`, which coordinates turns, responses and card resolution. `ConsolePrompts` handles translated input, player handoffs and private displays.
 
 Detailed designs: [setup](game-setup.md), [turn initialization](turn-initialization.md), [deck](standard-deck.md), [i18n](i18n-plan.md).
