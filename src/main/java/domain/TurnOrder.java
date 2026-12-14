@@ -1,6 +1,7 @@
 package domain;
 
 import java.util.List;
+import java.util.stream.IntStream;
 
 /** Tracks the active seat and the turns owed by that player. */
 final class TurnOrder {
@@ -43,8 +44,10 @@ final class TurnOrder {
     }
 
     private void advance() {
-        do {
-            seat = (seat + 1) % players.size();
-        } while (!current().isAlive());
+        seat = IntStream.range(1, players.size())
+                .map(offset -> (seat + offset) % players.size())
+                .filter(next -> players.get(next).isAlive())
+                .findFirst()
+                .orElseThrow();
     }
 }
