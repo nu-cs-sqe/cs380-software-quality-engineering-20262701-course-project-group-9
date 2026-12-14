@@ -29,3 +29,7 @@ All cases below exercise `ConsoleGame.play` through typed commands.
 | F12 | Actor enters Favor without holding it. | Show the missing-card message. | [unheldFavorReportsTheMissingCard](../../src/test/java/ui/ConsoleGameTest.java#L100) |
 | F13 | No opponent has a card. | Skip the handoff, explain why, and allow the actor to draw with Favor still in hand. | [unavailableFavorTargetLeavesTheCardAndTurnAvailable](../../src/test/java/ui/ConsoleGameTest.java#L106) |
 | F14 | A number is typed at handoff, followed by a blank line and a valid gift choice. | Wait for the blank line before listing cards. Clear the terminal display at each handoff. | [privateFavorChoicesAreClearedAtEachKeyboardHandoff](../../src/test/java/ui/ConsoleGameTest.java#L115) |
+
+## Listing targets during reinsertion
+
+A player holding Favor and Defuse draws a kitten. Listing Favor targets must report `ACTION_BLOCKED` until reinsertion. The player keeps Favor. See `FavorTest.cannotListFavorTargetsWhileAKittenNeedsReinsertion`.
