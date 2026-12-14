@@ -150,3 +150,7 @@ The turn counter must correctly handle normal draws, Skip,
 stacked attacks, elimination, and Defuse reinsertion.
 
 Invalid actions must not consume a card or change the turn.
+
+## Last owed turn
+
+When Skip reduces an Attack from two owed turns to one, another Attack transfers three turns to the next living player. The pile stays intact. See `AttackTest.attackingOnTheLastOwedTurnTransfersThreeTurns`.
