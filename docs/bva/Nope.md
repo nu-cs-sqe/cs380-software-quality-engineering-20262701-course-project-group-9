@@ -37,3 +37,7 @@
 The CLI declares the original card and prompts every living seat without listing Nope ownership. It stages valid responses until the window closes. Favor's private card choice comes after the response window if the action survives. The donor sees the hand projected after spending the staged Nopes.
 
 The domain revalidates the declaration, all response seat counts, and any required Favor card index before committing. It spends every Nope once. A canceled action spends its original card or cards and stops there. An allowed action uses the existing game methods when its effect is applicable.
+
+## Repeated donor responses
+
+If the donor and requester each play two Nopes, the two remaining donor cards keep their order. Index 2 must fail before either player spends a card. Retrying at index 1 transfers the last card. See `NopeTest.repeatedDonorResponsesPreserveTheProjectedFavorOrderOnRetry`.
