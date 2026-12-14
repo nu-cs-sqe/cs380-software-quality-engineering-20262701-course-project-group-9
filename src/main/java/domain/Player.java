@@ -21,6 +21,12 @@ public final class Player {
         this.hand = new ArrayList<>(cards);
     }
 
+    Player copy() {
+        Player copy = new Player(id, name, hand);
+        copy.alive = alive;
+        return copy;
+    }
+
     public int getId() {
         return id;
     }
