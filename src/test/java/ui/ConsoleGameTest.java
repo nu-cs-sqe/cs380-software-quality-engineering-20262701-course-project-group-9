@@ -238,7 +238,7 @@ class ConsoleGameTest {
     @Test
     void endOfInputDuringNamesDoesNotStartAGame() throws IOException {
         console("en\n2\nA\n").start();
-        assertTrue(transcript().contains("Name for player 2"));
+        assertTrue(transcript().stripTrailing().endsWith("Name for player 2 (leave blank for the default):"));
         assertFalse(transcript().contains("'s turn"));
     }
 
