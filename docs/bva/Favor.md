@@ -32,4 +32,4 @@ All cases below exercise `ConsoleGame.play` through typed commands.
 
 ## Listing targets during reinsertion
 
-A player holding Favor and Defuse draws a kitten. Listing Favor targets must report `ACTION_BLOCKED` until reinsertion. The player keeps Favor. See `FavorTest.cannotListFavorTargetsWhileAKittenNeedsReinsertion`.
+A player holding Favor and Defuse draws a kitten. Listing Favor targets must report `ACTION_BLOCKED` until reinsertion. The player keeps Favor. See [cannotListFavorTargetsWhileAKittenNeedsReinsertion](../../src/test/java/domain/FavorTest.java#L109).

@@ -14,9 +14,9 @@
 
 ## Exceptions
 ### Code Coverage
-JaCoCo covered all 321 complexity units, 333 branches and 753 lines. [Verification results](docs/quality-tools.md#shared-terminal-and-card-rule-checks)
+The December 14 follow-up passed all 303 tests. JaCoCo covered all 365 complexity units, 325 branches and 796 lines. [Verification results](docs/quality-tools.md#post-review-verification)
 ### Mutation Testing
-PIT killed all 446 mutations in the configured scope. [Mutation scope and results](docs/quality-tools.md#shared-terminal-and-card-rule-checks)
+PIT killed all 493 mutants in the configured scope. [Mutation scope and results](docs/quality-tools.md#post-review-verification)
 ### Team scope and card contributions
 
 Course staff approved Isaiah Hashimoto and Hanwen (Austin) Liu continuing as a two-person team after a teammate withdrew. The table links the merged implementations of three existing cards and one original card per person.

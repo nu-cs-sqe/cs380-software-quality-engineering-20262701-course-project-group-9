@@ -40,4 +40,4 @@ The domain revalidates the declaration, all response seat counts, and any requir
 
 ## Repeated donor responses
 
-If the donor and requester each play two Nopes, the two remaining donor cards keep their order. Index 2 must fail before either player spends a card. Retrying at index 1 transfers the last card. See `NopeTest.repeatedDonorResponsesPreserveTheProjectedFavorOrderOnRetry`.
+If the donor and requester each play two Nopes, the two remaining donor cards keep their order. Index 2 must fail before either player spends a card. Retrying at index 1 transfers the last card. See [repeatedDonorResponsesPreserveTheProjectedFavorOrderOnRetry](../../src/test/java/domain/NopeTest.java#L240).

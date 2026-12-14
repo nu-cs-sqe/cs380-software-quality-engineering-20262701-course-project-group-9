@@ -153,4 +153,4 @@ Invalid actions must not consume a card or change the turn.
 
 ## Last owed turn
 
-When Skip reduces an Attack from two owed turns to one, another Attack transfers three turns to the next living player. The pile stays intact. See `AttackTest.attackingOnTheLastOwedTurnTransfersThreeTurns`.
+When Skip reduces an Attack from two owed turns to one, another Attack transfers three turns to the next living player. The pile stays intact. See [attackingOnTheLastOwedTurnTransfersThreeTurns](../../src/test/java/domain/AttackTest.java#L227).

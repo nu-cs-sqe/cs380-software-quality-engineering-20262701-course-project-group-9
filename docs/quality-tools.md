@@ -18,11 +18,19 @@ imports, 120-column lines, and basic correctness rules. Static wildcard imports
 for JUnit assertions are allowed. Linters fail the build on reported violations;
 no blanket exclusions or ignored failures are configured.
 
-JaCoCo reports all compiled main classes. PIT targets the domain classes, `ui.ConsoleGame` and `ui.Messages`. It runs the domain and console tests with JUnit 5. The launcher is exercised separately through Gradle.
+JaCoCo reports all compiled main classes. PIT targets the domain classes, `ui.ConsoleGame`, `ui.ConsolePrompts` and `ui.Messages`. It runs the domain and console tests with JUnit 5. The launcher is exercised separately through Gradle.
 
 These are build/configuration changes, not new game behavior. Existing unit
 tests remain the regression suite. Future behavior changes must follow the
 course's BVA, draft PR, red/green commits, and teammate-review workflow.
+
+## Post-review verification
+
+On December 14, 2026, the clean build passed all 303 tests with zero skips, failures or errors. JaCoCo covered 796/796 lines, 325/325 branches and 365/365 complexity units. PIT killed all 493 generated mutants with zero timeouts. Checkstyle and SpotBugs reported zero findings in production and test code.
+
+The refactor split turn order, the draw pile, card transfers, Nope validation and console prompts into [separate classes](design/README.md#gameplay). The new tests cover a [stacked Attack on the last owed turn](bva/Attack.md#last-owed-turn), a [retry after four responses](bva/Nope.md#repeated-donor-responses), and a [blocked Favor target query](bva/Favor.md#listing-targets-during-reinsertion). The setup test now checks that the last name prompt ends the transcript if input stops there.
+
+Two games launched through `./gradlew run` reached a winner, one in English and one in Spanish. Both runs restored the public screen after viewing a hand and after every kitten reinsertion.
 
 ## Shared-terminal and card-rule checks
 
