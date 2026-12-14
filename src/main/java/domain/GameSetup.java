@@ -5,6 +5,8 @@ import java.util.Collections;
 import java.util.List;
 
 public final class GameSetup {
+    private static final int FAVOR_COPIES = 4;
+
     private final List<Player> players;
     private final CardDistribution distribution;
     private final TurnInitialization turns;
@@ -26,12 +28,11 @@ public final class GameSetup {
 
     private static List<String> createProjectDeck() {
         List<String> cards = StandardDeck.createCards();
-        cards.addAll(Collections.nCopies(4, "Favor"));
+        cards.addAll(Collections.nCopies(FAVOR_COPIES, "Favor"));
         cards.add("Soundcheck");
         cards.add("Second Chance");
         return cards;
     }
-
 
     public List<Player> getPlayers() {
         return new ArrayList<>(players);
